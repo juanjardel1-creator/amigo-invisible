@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amigo Invisible</title>
+<meta name="theme-color" content="#a50d26">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Amigo Invisible">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script src="config.js"></script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rojo:#c8102e; --rojo-osc:#8e0b20; --verde:#1d6b3a; --verde-cl:#2e8b4f;
+    --oro:#f2c14e; --papel:#fffaf0; --tinta:#3a2a1f; --gris:#8a7f74;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  html{background:#7a0a1c}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;color:var(--tinta);
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,.08) 0 2px, transparent 3px) 0 0/40px 40px,
+      linear-gradient(160deg,#a50d26 0%,#7a0a1c 55%,#0f4d2a 100%) fixed;
+    min-height:100vh; overflow-x:hidden;
+  }
+  #nieve{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  #nieve span{position:absolute;top:-20px;color:#fff;opacity:.85;animation:caer linear infinite}
+  @keyframes caer{to{transform:translateY(110vh) rotate(360deg)}}
+
+  main{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:18px 16px 40px}
+  .cabecera{text-align:center;color:#fff;margin:6px 0 18px}
+  .cabecera .gorro{font-size:46px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+  h1{font-family:'Mountains of Christmas',cursive;font-size:44px;margin:4px 0 2px;letter-spacing:1px;
+     text-shadow:0 3px 0 var(--rojo-osc),0 6px 12px rgba(0,0,0,.35)}
+  .sub{margin:0;opacity:.95;font-weight:700}
+  h2{font-family:'Mountains of Christmas',cursive;font-size:30px;margin:0 0 10px;color:var(--rojo)}
+  h3{margin:0 0 8px;font-size:18px;color:var(--verde)}
+
+  .vista{display:none;animation:aparecer .35s ease}
+  .vista.activa{display:block}
+  @keyframes aparecer{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .papel{
+    background:var(--papel);border-radius:14px;padding:20px 18px;margin-bottom:16px;position:relative;
+    box-shadow:0 10px 24px rgba(0,0,0,.25);
+    background-image:repeating-linear-gradient(transparent 0 31px,rgba(200,16,46,.07) 31px 32px);
+  }
+  .papel::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;
+    background:rgba(242,193,78,.85);transform:rotate(-3deg);border-radius:3px;box-shadow:0 2px 3px rgba(0,0,0,.15)}
+  .centro{text-align:center}
+  .nota{color:var(--gris);font-size:14px;margin:6px 0 12px}
+  .oculto{display:none!important}
+
+  label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
+  input,select,textarea{
+    width:100%;font:inherit;padding:11px 12px;border:2px solid #e6d8c3;border-radius:10px;background:#fff;color:var(--tinta);
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--verde-cl)}
+  textarea{min-height:90px;resize:vertical}
+  .pin{font-size:30px;letter-spacing:14px;text-align:center;max-width:220px;display:block;margin:8px auto}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;cursor:pointer;font:inherit;font-weight:800;
+       padding:12px 18px;border-radius:999px;text-decoration:none;transition:transform .1s, filter .2s}
+  .btn:active{transform:scale(.97)}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .btn.ancho{width:100%;margin-top:12px}
+  .rojo{background:var(--rojo);color:#fff;box-shadow:0 4px 0 var(--rojo-osc)}
+  .verde{background:var(--verde-cl);color:#fff;box-shadow:0 4px 0 var(--verde)}
+  .oro{background:var(--oro);color:var(--tinta);box-shadow:0 4px 0 #c2932b}
+  .gris{background:#e9e1d4;color:var(--tinta)}
+  .wa{background:#25d366;color:#fff;box-shadow:0 3px 0 #18a04c}
+  .link{background:none;color:#fff;text-decoration:underline;padding:8px}
+  .papel .link{color:var(--gris)}
+  .chico{font-size:13px;padding:7px 12px}
+  .mini{font-size:13px;padding:6px 10px;border-radius:8px}
+  footer{text-align:center;margin-top:10px}
+
+  /* deseos */
+  .deseo{display:grid;grid-template-columns:34px 1fr;gap:6px 8px;margin-bottom:14px}
+  .deseo .num{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:var(--rojo);color:#fff;
+              display:flex;align-items:center;justify-content:center;font-weight:800;margin-top:4px}
+  .deseo .d-link{font-size:14px;padding:8px 10px}
+
+  /* regalo */
+  .regalo-wrap{text-align:center;color:#fff;margin:10px 0 24px}
+  .caja{position:relative;width:170px;height:170px;margin:30px auto 14px;cursor:pointer;animation:latir 1.6s ease-in-out infinite}
+  @keyframes latir{50%{transform:scale(1.05) rotate(-2deg)}}
+  .caja .cuerpo{position:absolute;bottom:0;left:10px;right:10px;height:120px;background:var(--verde-cl);border-radius:6px;
+                box-shadow:inset 0 -10px 0 rgba(0,0,0,.12),0 10px 20px rgba(0,0,0,.3)}
+  .caja .cuerpo::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:26px;margin-left:-13px;background:var(--oro)}
+  .caja .tapa{position:absolute;top:22px;left:0;right:0;height:38px;background:var(--verde);border-radius:6px;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+  .caja .tapa::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:26px;margin-left:-13px;background:var(--oro)}
+  .caja .mono{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:52px;transition:transform .7s}
+  .caja.abierta{animation:none}
+  .caja.abierta .tapa{transform:translateY(-90px) rotate(-25deg)}
+  .caja.abierta .mono{transform:translate(-120%,-110px) rotate(-40deg)}
+  .tarjeta{animation:salir .6s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes salir{from{opacity:0;transform:translateY(60px) scale(.8)}to{opacity:1;transform:none}}
+  .te-toco{margin:0;color:var(--gris);font-weight:700;text-align:center}
+  .nombre-amigo{font-family:'Mountains of Christmas',cursive;font-size:48px;color:var(--rojo);text-align:center;margin:0 0 8px}
+  .lista-deseos{list-style:none;padding:0;margin:10px 0}
+  .lista-deseos li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed #e2cfb3}
+  .lista-deseos li:last-child{border:0}
+  .lista-deseos .ico{font-size:22px}
+  .lista-deseos .det{font-size:14px;color:var(--gris);word-break:break-word}
+  .lista-deseos a{color:var(--verde-cl);font-weight:700}
+  .secreto{text-align:center;font-weight:800;color:var(--verde);margin:12px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+  .chip{background:#f6ead6;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}
+
+  /* admin */
+  .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .persona{border-bottom:1px dashed #e2cfb3;padding:10px 0}
+  .persona:last-child{border:0}
+  .persona .cab{display:flex;align-items:center;gap:8px}
+  .persona .nom{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .badge{font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .b-ok{background:#d8f0df;color:var(--verde)}
+  .b-falta{background:#fde7c8;color:#9a5b00}
+  .b-nada{background:#eee;color:#777}
+  .acciones{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .editar{margin-top:8px;background:#fff6e6;padding:10px;border-radius:10px}
+  .restr{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e2cfb3}
+  .restr span{flex:1;font-weight:700}
+  .check{display:flex;align-items:center;gap:8px;font-weight:700;margin:10px 0}
+  .check input{width:22px;height:22px}
+  .estado{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .estado .num{font-size:34px;font-weight:800;color:var(--rojo);line-height:1}
+  .estado > div{background:#fff;border-radius:12px;padding:10px 14px;text-align:center;flex:1;min-width:120px;border:2px solid #f0e2cc}
+  .peligro{border:2px dashed #e9a0a0}
+
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#2b2b2b;color:#fff;padding:12px 18px;
+         border-radius:12px;z-index:50;transition:transform .3s;max-width:90%;text-align:center;font-weight:700}
+  #toast.ver{transform:translateX(-50%) translateY(0)}
+  #toast.error{background:var(--rojo)}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal-caja{background:var(--papel);border-radius:14px;padding:20px;max-width:380px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .modal-caja p{margin:0 0 16px;font-weight:700;white-space:pre-line}
+  .modal-caja .fila{justify-content:flex-end}
+  .girar{display:inline-block;animation:girar 1s linear infinite;font-size:40px}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  /* pestañas */
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;position:sticky;top:6px;z-index:5}
+  .tabs button{position:relative;border:0;border-radius:12px;padding:8px 4px;background:rgba(255,250,240,.88);font:inherit;font-size:22px;
+               cursor:pointer;color:var(--tinta);box-shadow:0 3px 8px rgba(0,0,0,.2)}
+  .tabs button span{display:block;font-size:12px;font-weight:800}
+  .tabs button.activa{background:var(--oro);transform:translateY(-2px)}
+  .burbuja{position:absolute;top:-6px;right:-4px;background:var(--rojo);color:#fff;border-radius:999px;font-size:12px;font-style:normal;
+           min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid #fff}
+  .tab{display:none}
+  .tab.activa{display:block;animation:aparecer .3s ease}
+
+  /* chat */
+  .sub-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+  .sub-tabs button{position:relative;border:2px solid #ead9bd;background:#fff;border-radius:10px;padding:8px;font:inherit;font-weight:800;font-size:13px;cursor:pointer;color:var(--tinta)}
+  .sub-tabs button.activa{border-color:var(--verde-cl);background:#e7f5ec}
+  .chat-msgs{height:330px;overflow-y:auto;background:#fff;border-radius:12px;padding:10px;border:2px solid #f0e2cc;display:flex;flex-direction:column;gap:8px}
+  .msj{max-width:80%;padding:8px 12px;border-radius:14px;font-size:15px;word-break:break-word;white-space:pre-wrap}
+  .msj small{display:block;font-size:11px;opacity:.65;margin-top:2px}
+  .msj.mio{align-self:flex-end;background:#d9f7d2;border-bottom-right-radius:4px}
+  .msj.otro{align-self:flex-start;background:#fbeedd;border-bottom-left-radius:4px}
+  .msj .quien{font-weight:800;font-size:12px;color:var(--rojo);display:block}
+  .chat-vacio{margin:auto;text-align:center;color:var(--gris);font-size:14px}
+  #form-chat{display:flex;gap:8px;margin-top:10px}
+  #form-chat input{flex:1}
+  #form-chat .btn{padding:10px 16px}
+
+  /* pistas */
+  .pista{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed #e2cfb3}
+  .pista:last-child{border:0}
+  .pista .n{font-size:24px}
+  .pista.cerrada{color:var(--gris)}
+  .etiq{font-size:12px;color:var(--gris);font-weight:700;display:block;margin:10px 0 3px}
+  .resultado{font-size:18px;font-weight:800;text-align:center;margin:8px 0}
+
+  /* banner revelado */
+  .banner{background:linear-gradient(135deg,var(--oro),#ffe08a);border-radius:14px;padding:16px;text-align:center;margin-bottom:16px;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .banner .grande{font-family:'Mountains of Christmas',cursive;font-size:38px;color:var(--rojo);margin:2px 0}
+
+  /* modo presentación */
+  #presentacion{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 30%,#b3122e,#4a0612 70%);color:#fff;
+                display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+  #pres-contenido{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;cursor:pointer}
+  .pres-chico{font-size:clamp(20px,4vw,40px);font-weight:800;opacity:.95}
+  .pres-grande{font-family:'Mountains of Christmas',cursive;font-size:clamp(56px,12vw,140px);line-height:1.05;margin:10px 0;
+               text-shadow:0 5px 0 rgba(0,0,0,.25);animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}
+  .pres-medio{font-size:clamp(22px,5vw,52px);font-weight:800;margin:8px 0}
+  .tambor{font-size:clamp(70px,14vw,150px);animation:tambor .25s ease-in-out infinite alternate}
+  @keyframes tambor{from{transform:rotate(-8deg)}to{transform:rotate(8deg) scale(1.06)}}
+  .pres-nav{display:flex;gap:14px;align-items:center;font-weight:800}
+  .pres-nav button,#pres-cerrar{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;font-size:22px;width:54px;height:54px;cursor:pointer}
+  #pres-cerrar{position:absolute;top:14px;right:14px;width:44px;height:44px;font-size:18px}
+  .pres-lista{font-size:clamp(20px,4vw,36px);font-weight:800;line-height:1.6}
+
+  .aviso-push{background:#fff3c4;border:2px dashed var(--oro);border-radius:14px;padding:14px;margin-bottom:16px;text-align:center}
+  .aviso-push p{margin:0 0 10px;font-weight:700}
+  .aviso-push.ok{background:rgba(255,250,240,.9);border-style:solid;border-color:#cfe9d7;padding:8px}
+  .aviso-push.ok p{margin:0;font-size:14px;color:var(--verde)}
+  .instalar{background:rgba(255,250,240,.95);border-radius:14px;padding:14px;margin-bottom:16px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .instalar p{margin:0 0 8px;font-weight:700}
+  .b-push{background:#e6ecff;color:#2b46a8}
+  body{padding-top:env(safe-area-inset-top)}
+  .confeti{position:fixed;top:-10px;z-index:70;pointer-events:none;font-size:22px;animation:confeti 2.4s ease-in forwards}
+  @keyframes confeti{to{transform:translateY(105vh) rotate(540deg);opacity:.7}}
+</style>
+</head>
+<body>
+<div id="nieve"></div>
+
+<main>
+  <header class="cabecera">
+    <div class="gorro">🎅🎄🎁</div>
+    <h1 id="titulo">Amigo Invisible</h1>
+    <p class="sub" id="subtitulo"></p>
+  </header>
+
+  <!-- Cargando -->
+  <section id="v-cargando" class="vista activa">
+    <div class="papel centro"><div class="girar">🎁</div><p>Cargando…</p></div>
+  </section>
+
+  <!-- Inicio -->
+  <section id="v-inicio" class="vista">
+    <div id="caja-instalar"></div>
+    <div class="papel">
+      <h2>¿Quién sos?</h2>
+      <div id="inicio-con-gente">
+        <select id="sel-persona"></select>
+        <button class="btn rojo ancho" id="btn-seguir">Seguir 🎄</button>
+      </div>
+      <p id="inicio-vacio" class="nota oculto">Todavía no hay participantes. El organizador los tiene que cargar.</p>
+    </div>
+    <div class="centro"><button class="btn oro oculto" id="btn-ver-revelado">📺 Ver el gran revelado</button></div>
+  </section>
+
+  <!-- PIN -->
+  <section id="v-pin" class="vista">
+    <div class="papel centro">
+      <h2 id="pin-titulo"></h2>
+      <p id="pin-texto" class="nota"></p>
+      <input id="pin1" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off">
+      <input id="pin2" class="pin oculto" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="otra vez" autocomplete="off">
+      <button class="btn rojo ancho" id="btn-pin">Entrar</button>
+      <p id="pin-olvido" class="nota">¿Te olvidaste el PIN? Pedile al organizador que te lo resetee.</p>
+      <button class="btn link" data-volver>← Volver</button>
+    </div>
+  </section>
+
+  <!-- Persona logueada -->
+  <section id="v-persona" class="vista">
+    <div id="banner-revelado"></div>
+    <div id="caja-avisos"></div>
+    <nav class="tabs oculto" id="tabs">
+      <button data-tab="amigo">🎁<span>Mi amigo</span></button>
+      <button data-tab="chat">💬<span>Chat</span><i class="burbuja oculto" id="badge-chat"></i></button>
+      <button data-tab="pistas">🔍<span>Pistas</span></button>
+      <button data-tab="deseos">📝<span>Mis deseos</span></button>
+    </nav>
+
+    <div class="tab" id="tab-amigo"></div>
+
+    <div class="tab" id="tab-chat">
+      <div class="papel">
+        <h2>💬 Chat secreto</h2>
+        <div class="sub-tabs">
+          <button data-chat="amigo" id="sub-amigo"></button>
+          <button data-chat="regalador" id="sub-regalador"></button>
+        </div>
+        <p class="nota" id="chat-ayuda"></p>
+        <div class="chat-msgs" id="chat-msgs"></div>
+        <form id="form-chat">
+          <input id="chat-texto" maxlength="300" placeholder="Escribí un mensaje…" autocomplete="off">
+          <button class="btn rojo" type="submit">➤</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="tab" id="tab-pistas"></div>
+
+    <div class="tab" id="tab-deseos">
+      <div id="aviso-sin-sorteo"></div>
+      <div class="papel">
+        <h2>Mis 3 deseos</h2>
+        <p class="nota" id="mis-deseos-nota"></p>
+        <form id="form-deseos"></form>
+      </div>
+    </div>
+    <div class="centro"><button class="btn link" id="btn-salir">Salir</button></div>
+  </section>
+
+  <!-- Login organizador -->
+  <section id="v-admin-login" class="vista">
+    <div class="papel centro">
+      <h2>🎅 Organizador</h2>
+      <p class="nota" id="admin-login-texto"></p>
+      <input id="admin-clave" type="password" placeholder="Clave del organizador" autocomplete="off">
+      <input id="admin-clave2" type="password" placeholder="Repetí la clave" class="oculto" autocomplete="off" style="margin-top:8px">
+      <button class="btn rojo ancho" id="btn-admin-entrar">Entrar</button>
+      <button class="btn link" data-volver>← Volver</button>
+    </div>
+  </section>
+
+  <!-- Panel organizador -->
+  <section id="v-admin" class="vista">
+    <div class="papel">
+      <h2>Panel del organizador</h2>
+      <div class="estado">
+        <div><div class="num" id="est-cargaron">0/0</div>cargaron sus deseos</div>
+        <div><div class="num" id="est-sorteo">—</div>sorteo</div>
+        <div class="oculto est-juego"><div class="num" id="est-pistas">0/0</div>dejaron pistas</div>
+        <div class="oculto est-juego"><div class="num" id="est-apuestas">0/0</div>hicieron su apuesta</div>
+      </div>
+      <p class="nota" style="text-align:center;margin-top:12px">Desde acá no podés ver los deseos de nadie ni el resultado del sorteo. 😇</p>
+    </div>
+
+    <div class="papel">
+      <h3>👨‍👩‍👧‍👦 Participantes</h3>
+      <div id="lista-personas"></div>
+      <div id="agregar-personas">
+        <label for="nuevos">Agregar participantes (un nombre por renglón)</label>
+        <textarea id="nuevos" placeholder="Juan Manuel&#10;Fer&#10;Joaqui"></textarea>
+        <button class="btn verde ancho" id="btn-agregar">Agregar</button>
+      </div>
+      <p class="nota">📲 El teléfono es opcional; con él, el botón de WhatsApp abre directo el chat de esa persona. Formato: 549 + característica + número, ej. <b>5492614123456</b>.</p>
+    </div>
+
+    <div class="papel">
+      <h3>🚫 Restricciones</h3>
+      <p class="nota">Nadie se puede regalar a sí mismo (eso ya está). Acá agregás las demás, por ejemplo las parejas.</p>
+      <div id="lista-restr"></div>
+      <div id="agregar-restr">
+        <div class="fila" style="margin-top:10px">
+          <select id="r-a" style="flex:1"></select>
+          <span>no le regala a</span>
+          <select id="r-b" style="flex:1"></select>
+        </div>
+        <label class="check"><input type="checkbox" id="r-ambos" checked> y viceversa (ej: parejas)</label>
+        <button class="btn verde ancho" id="btn-restr">Agregar restricción</button>
+      </div>
+    </div>
+
+    <div class="papel">
+      <h3>🎲 Sorteo</h3>
+      <div id="sorteo-pendiente">
+        <p class="nota" id="sorteo-aviso"></p>
+        <button class="btn rojo ancho" id="btn-sortear">🎲 ¡Sortear!</button>
+      </div>
+      <div id="sorteo-hecho" class="oculto">
+        <p><b>✅ ¡Sorteo hecho!</b> Ahora avisale a cada uno que entre con su nombre y su PIN.</p>
+        <a class="btn wa ancho" id="wa-grupo" target="_blank" rel="noopener">📢 Avisar al grupo de WhatsApp</a>
+        <p class="nota" style="margin-top:14px">O de a uno (por privado):</p>
+        <div id="lista-avisos"></div>
+        <button class="btn gris ancho chico" id="btn-deshacer" style="margin-top:16px">↩️ Deshacer sorteo</button>
+      </div>
+    </div>
+
+    <div class="papel oculto" id="papel-revelado">
+      <h3>🎉 Gran revelado</h3>
+      <div id="revelado-no">
+        <p class="nota">Cuando llegue el momento (por ejemplo, en la fiesta), activalo: todos van a poder ver quién le regaló a quién, las pistas se abren todas y los chats dejan de ser anónimos. Además vas a poder mostrarlo en la tele con el modo presentación.</p>
+        <button class="btn oro ancho" id="btn-revelar">🎉 ¡Activar el revelado!</button>
+      </div>
+      <div id="revelado-si" class="oculto">
+        <p><b>✅ El revelado está activo.</b></p>
+        <button class="btn rojo ancho" id="btn-presentacion">📺 Abrir modo presentación</button>
+        <a class="btn wa ancho" id="wa-revelado" target="_blank" rel="noopener">📢 Avisar al grupo</a>
+        <button class="btn gris ancho chico" id="btn-ocultar-revelado" style="margin-top:14px">🙈 Ocultar el revelado</button>
+      </div>
+    </div>
+
+    <div class="papel">
+      <h3>📢 Invitación para cargar deseos</h3>
+      <p class="nota">Mandá este mensaje al grupo de la familia para que cada uno cargue sus 3 deseos.</p>
+      <a class="btn wa ancho" id="wa-invitar-grupo" target="_blank" rel="noopener">📲 Invitar por WhatsApp</a>
+      <label>Link de la página</label>
+      <input id="url-app" readonly onclick="this.select()">
+    </div>
+
+    <div class="papel">
+      <h3>⚙️ Datos del evento</h3>
+      <label for="c-titulo">Título</label><input id="c-titulo" maxlength="80">
+      <label for="c-fecha">Fecha del intercambio</label><input id="c-fecha" maxlength="80" placeholder="Ej: Nochebuena, 24/12">
+      <label for="c-presu">Presupuesto</label><input id="c-presu" maxlength="80" placeholder="Ej: hasta $30.000">
+      <label>Fechas en que se abren las pistas</label>
+      <div class="fila">
+        <input type="date" id="c-p0" style="flex:1;min-width:130px">
+        <input type="date" id="c-p1" style="flex:1;min-width:130px">
+        <input type="date" id="c-p2" style="flex:1;min-width:130px">
+      </div>
+      <p class="nota" style="margin-top:4px">Pista 1, 2 y 3. Se abren a partir de ese día. Si dejás una vacía, esa pista se abre recién con el revelado.</p>
+      <label class="check"><input type="checkbox" id="c-mutuos"> Evitar que dos personas se regalen mutuamente</label>
+      <button class="btn verde ancho" id="btn-config">Guardar</button>
+    </div>
+
+    <div class="papel">
+      <h3>🔔 Notificaciones (OneSignal)</h3>
+      <p class="nota">Pegá los datos de tu app de OneSignal (Settings → Keys &amp; IDs). La API Key no se vuelve a mostrar: si la dejás vacía, queda la que ya estaba guardada.</p>
+      <label for="os-app">OneSignal App ID</label><input id="os-app" autocomplete="off" placeholder="ej: 202d4f61-1ca9-42df-...">
+      <label for="os-key">API Key</label><input id="os-key" type="password" autocomplete="off">
+      <button class="btn verde ancho" id="btn-avisos">Guardar</button>
+      <p class="nota" style="margin-top:10px">Para probar, tocá <b>🔔 Probar</b> al lado de una persona (en Participantes). Las que tienen el globito azul <b>🔔 avisos</b> ya activaron las notificaciones.</p>
+    </div>
+
+    <div class="papel peligro">
+      <h3>🧨 Zona peligrosa</h3>
+      <p class="nota">Borra participantes, deseos, restricciones y sorteo. La clave del organizador se mantiene.</p>
+      <button class="btn gris ancho chico" id="btn-cero">Empezar de cero</button>
+    </div>
+    <div class="centro"><button class="btn link" id="btn-admin-salir">Salir del panel</button></div>
+  </section>
+
+  <footer id="pie"><button class="btn link chico" id="btn-org">🎅 Soy el organizador</button></footer>
+</main>
+
+<div id="presentacion" class="oculto">
+  <button id="pres-cerrar" aria-label="Cerrar">✖</button>
+  <div id="pres-contenido"></div>
+  <div class="pres-nav">
+    <button id="pres-ant" aria-label="Anterior">◀</button>
+    <span id="pres-cont"></span>
+    <button id="pres-sig" aria-label="Siguiente">▶</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="modal" class="oculto"><div class="modal-caja"><p id="modal-texto"></p>
+  <div class="fila"><button class="btn gris" id="modal-no">Cancelar</button><button class="btn rojo" id="modal-si">Sí</button></div>
+</div></div>
+
+<script>
+// ---------- utilidades ----------
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, ...hijos) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  hijos.flat().forEach(h => h != null && e.append(h.nodeType ? h : document.createTextNode(String(h))));
+  return e;
+};
+const APP_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+async function api(fn, ...args) {
+  if (!window.API_URL || API_URL.indexOf('script.google.com') === -1)
+    throw new Error('Falta configurar el link de Google en config.js');
+  let r;
+  try {
+    r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args }) });
+  } catch (e) { throw new Error('No hay conexión. Revisá internet y probá de nuevo.'); }
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error('Google no respondió bien. Probá de nuevo en un ratito.'); }
+  if (!j.ok) throw new Error(j.error || 'Algo salió mal');
+  return j.data;
+}
+
+// ---------- app instalable y notificaciones ----------
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instalada = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let pedidoInstalar = null, osListo = null, osIniciado = false;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedidoInstalar = e; pintarInstalar(); });
+window.addEventListener('appinstalled', () => { pedidoInstalar = null; pintarInstalar(); });
+
+function pintarInstalar() {
+  const c = $('#caja-instalar'); c.innerHTML = '';
+  if (instalada) return;
+  if (pedidoInstalar) {
+    c.append(el('div', { class: 'instalar' }, el('p', {}, '📲 Instalá la app y te queda el ícono 🎁 en el celular'),
+      el('button', { class: 'btn rojo', onclick: async () => { pedidoInstalar.prompt(); await pedidoInstalar.userChoice; pedidoInstalar = null; pintarInstalar(); } }, 'Instalar la app')));
+  } else if (esIOS) {
+    c.append(el('div', { class: 'instalar' }, el('p', {}, '📲 Para tener el ícono y recibir avisos en el iPhone:'),
+      el('div', {}, 'Tocá el botón ', el('b', {}, 'Compartir'), ' (cuadradito con flecha ⬆️) y elegí ', el('b', {}, '"Agregar a inicio"'), '. Después abrí la app desde el ícono 🎁')));
+  }
+}
+
+function iniciarOneSignal(appId) {
+  if (osIniciado || !appId) return;
+  osIniciado = true;
+  const base = location.pathname.replace(/[^/]*$/, '');
+  osListo = new Promise(listo => {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async OneSignal => {
+      try {
+        await OneSignal.init({
+          appId,
+          serviceWorkerPath: (base + 'push/onesignal/OneSignalSDKWorker.js').slice(1),
+          serviceWorkerParam: { scope: base + 'push/onesignal/' },
+          notifyButton: { enable: false }
+        });
+        OneSignal.Notifications.addEventListener('permissionChange', () => pintarAvisos());
+        listo(OneSignal);
+      } catch (e) { console.log('OneSignal no arrancó', e); listo(null); }
+    });
+  });
+}
+
+async function vincularAvisos() {
+  if (!osListo || !sesion) return;
+  const OneSignal = await osListo;
+  if (!OneSignal) return;
+  try { await OneSignal.login('ai-' + sesion.id); } catch (e) { console.log(e); }
+  pintarAvisos();
+}
+
+async function pintarAvisos() {
+  const c = $('#caja-avisos'); if (!c) return; c.innerHTML = '';
+  if (!sesion || !persona) return;
+  if (!osListo) return; // el organizador todavía no configuró OneSignal
+  if (esIOS && !instalada) {
+    c.append(el('div', { class: 'aviso-push' }, el('p', {}, '🔔 Para recibir avisos en el iPhone, primero instalá la app:'),
+      el('div', {}, 'Botón ', el('b', {}, 'Compartir'), ' ⬆️ → ', el('b', {}, '"Agregar a inicio"'), ', y entrá desde el ícono 🎁')));
+    return;
+  }
+  if (!('Notification' in window)) return;
+  const OneSignal = await osListo;
+  if (!OneSignal) return;
+  const permiso = Notification.permission;
+  const sub = OneSignal.User && OneSignal.User.PushSubscription;
+  const activas = permiso === 'granted' && sub && sub.optedIn !== false;
+  if (activas) {
+    c.append(el('div', { class: 'aviso-push ok' }, el('p', {}, '🔔 Avisos activados en este celular ✅')));
+    if (!persona.avisosRegistrados) { persona.avisosRegistrados = true; api('registrarAvisos', sesion.id, sesion.pin, true).catch(() => {}); }
+  } else if (permiso === 'denied') {
+    c.append(el('div', { class: 'aviso-push' }, el('p', {}, '🔕 Bloqueaste las notificaciones.'),
+      el('div', { class: 'nota' }, 'Para activarlas, entrá a la configuración del celular → Notificaciones → buscá "Amigo Invisible" (o tu navegador) y permitilas.')));
+  } else {
+    c.append(el('div', { class: 'aviso-push' },
+      el('p', {}, '🔔 ¿Querés que te avise cuando tu amigo invisible te escribe, se abre una pista o empieza el revelado?'),
+      el('button', { class: 'btn rojo', onclick: async e => {
+        e.target.disabled = true;
+        try {
+          await OneSignal.Notifications.requestPermission();
+          if (sub && sub.optIn) await sub.optIn();
+        } catch (err) { console.log(err); }
+        e.target.disabled = false;
+        pintarAvisos();
+      } }, '🔔 Activar avisos')));
+  }
+}
+function mostrar(id) {
+  document.querySelectorAll('.vista').forEach(v => v.classList.remove('activa'));
+  $('#v-' + id).classList.add('activa');
+  $('#pie').classList.toggle('oculto', id !== 'inicio');
+  window.scrollTo(0, 0);
+}
+let toastT;
+function toast(msg, error) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'ver' + (error ? ' error' : '');
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = '', 3200);
+}
+function confirmar(texto, si = 'Sí') {
+  return new Promise(res => {
+    $('#modal-texto').textContent = texto; $('#modal-si').textContent = si;
+    $('#modal').classList.remove('oculto');
+    const fin = v => { $('#modal').classList.add('oculto'); $('#modal-si').onclick = $('#modal-no').onclick = null; res(v); };
+    $('#modal-si').onclick = () => fin(true); $('#modal-no').onclick = () => fin(false);
+  });
+}
+async function ocupado(boton, fn) {
+  if (boton) boton.disabled = true;
+  try { return await fn(); }
+  catch (e) { toast(e.message || 'Algo salió mal', true); }
+  finally { if (boton) boton.disabled = false; }
+}
+function nieve() {
+  const n = $('#nieve'), copos = ['❄', '❅', '•', '✦'];
+  for (let i = 0; i < 34; i++) {
+    const s = el('span', {}, copos[i % copos.length]);
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.fontSize = (8 + Math.random() * 14) + 'px';
+    s.style.animationDuration = (7 + Math.random() * 10) + 's';
+    s.style.animationDelay = (-Math.random() * 15) + 's';
+    n.append(s);
+  }
+}
+function confeti() {
+  const cosas = ['🎉', '✨', '🎁', '⭐', '❄', '🎄'];
+  for (let i = 0; i < 40; i++) {
+    const c = el('div', { class: 'confeti' }, cosas[i % cosas.length]);
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.animationDelay = Math.random() * .8 + 's';
+    document.body.append(c); setTimeout(() => c.remove(), 3500);
+  }
+}
+function waLink(tel, texto) {
+  return (tel ? 'https://wa.me/' + tel : 'https://wa.me/') + '?text=' + encodeURIComponent(texto);
+}
+function chipsEvento(d) {
+  const c = el('div', { class: 'chips' });
+  if (d.presupuesto) c.append(el('span', { class: 'chip' }, '💰 ' + d.presupuesto));
+  if (d.fecha) c.append(el('span', { class: 'chip' }, '📅 ' + d.fecha));
+  return c;
+}
+function ponerTitulo(d) {
+  $('#titulo').textContent = d.titulo || 'Amigo Invisible';
+  const partes = [];
+  if (d.fecha) partes.push('📅 ' + d.fecha);
+  if (d.presupuesto) partes.push('💰 ' + d.presupuesto);
+  $('#subtitulo').textContent = partes.join('  ·  ');
+}
+
+// ---------- estado ----------
+let publico = null;          // estadoPublico()
+let sesion = null;           // {id, pin}
+let adminClave = null;
+
+// ---------- inicio ----------
+async function cargarInicio() {
+  mostrar('cargando');
+  try {
+    publico = await api('estadoPublico');
+  } catch (e) { toast(e.message, true); return; }
+  ponerTitulo(publico);
+  iniciarOneSignal(publico.oneSignalAppId);
+  pintarInstalar();
+  const sel = $('#sel-persona'); sel.innerHTML = '';
+  sel.append(el('option', { value: '' }, 'Elegí tu nombre…'));
+  publico.personas.forEach(p => sel.append(el('option', { value: p.id }, p.nombre)));
+  const hay = publico.personas.length > 0;
+  $('#inicio-con-gente').classList.toggle('oculto', !hay);
+  $('#inicio-vacio').classList.toggle('oculto', hay);
+  $('#btn-ver-revelado').classList.toggle('oculto', !publico.revelado);
+  mostrar('inicio');
+}
+
+$('#btn-seguir').onclick = () => {
+  const id = $('#sel-persona').value;
+  if (!id) return toast('Elegí tu nombre 🙂', true);
+  const p = publico.personas.find(x => x.id === id);
+  const nuevo = !p.tienePin;
+  $('#pin-titulo').textContent = '¡Hola ' + p.nombre + '!';
+  $('#pin-texto').textContent = nuevo
+    ? 'Es tu primera vez. Inventá un PIN de 4 números. No te lo olvides y no se lo digas a nadie: es la llave para ver a tu amigo invisible.'
+    : 'Poné tu PIN de 4 números.';
+  $('#pin2').classList.toggle('oculto', !nuevo);
+  $('#pin-olvido').classList.toggle('oculto', nuevo);
+  $('#btn-pin').textContent = nuevo ? 'Crear mi PIN 🔑' : 'Entrar 🎄';
+  $('#pin1').value = $('#pin2').value = '';
+  $('#btn-pin').dataset.id = id; $('#btn-pin').dataset.nuevo = nuevo ? '1' : '';
+  mostrar('pin'); setTimeout(() => $('#pin1').focus(), 50);
+};
+
+$('#btn-pin').onclick = () => ocupado($('#btn-pin'), async () => {
+  const b = $('#btn-pin'), id = b.dataset.id, pin = $('#pin1').value.trim();
+  if (!/^\d{4}$/.test(pin)) throw new Error('El PIN tiene que ser de 4 números.');
+  let datos;
+  if (b.dataset.nuevo) {
+    if (pin !== $('#pin2').value.trim()) throw new Error('Los dos PIN no coinciden.');
+    datos = await api('crearPin', id, pin);
+    toast('¡PIN creado! 🔑 Ahora escribí tus deseos.');
+  } else {
+    datos = await api('entrar', id, pin);
+  }
+  sesion = { id, pin };
+  pintarPersona(datos);
+  vincularAvisos();
+  if (datos.chat && nuevosTotal()) toast('🔔 Tenés ' + nuevosTotal() + ' mensaje(s) nuevo(s) en el chat');
+});
+['#pin1', '#pin2'].forEach(s => $(s).addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-pin').click(); }));
+
+// ---------- vista persona ----------
+let persona = null, tabActual = 'amigo', chatActual = 'amigo', cajaAbierta = false;
+const fmtFecha = f => f ? f.slice(8, 10) + '/' + f.slice(5, 7) : '';
+
+function pintarPersona(d, mantenerTab) {
+  const primeraVez = !persona || persona.yo.id !== d.yo.id;
+  persona = d;
+  if (primeraVez) { cajaAbierta = false; chatActual = 'amigo'; }
+  ponerTitulo(d);
+  const conJuego = d.sorteado && !!d.amigo;
+  $('#tabs').classList.toggle('oculto', !conJuego);
+
+  // banner del revelado
+  const ban = $('#banner-revelado'); ban.innerHTML = '';
+  if (d.revelado) {
+    ban.append(el('div', { class: 'banner' },
+      el('div', {}, el('b', {}, '🎉 ¡Llegó el gran revelado! Te regaló…')),
+      el('div', { class: 'grande' }, d.regalador),
+      el('div', {}, d.adivine === true ? '🎯 ¡Lo adivinaste!' : d.adivine === false ? '😅 No lo adivinaste' : '🤷 No hiciste tu apuesta'),
+      el('button', { class: 'btn rojo', style: 'margin-top:10px', onclick: abrirPresentacion }, '📺 Ver el gran revelado')));
+  }
+
+  // aviso cuando todavía no hay sorteo
+  const aviso = $('#aviso-sin-sorteo'); aviso.innerHTML = '';
+  if (!conJuego) {
+    aviso.append(el('div', { class: 'papel centro' },
+      el('h2', {}, '¡Hola ' + d.yo.nombre + '! 👋'),
+      el('p', {}, 'El sorteo todavía no se hizo. Cuando esté, entrá de nuevo con tu nombre y tu PIN: vas a ver a quién le regalás, vas a poder chatear en secreto, dejar pistas y apostar quién te regala a vos 🕵️')));
+  }
+  $('#mis-deseos-nota').textContent = conJuego
+    ? 'Estos son tus deseos. Si los cambiás, tu amigo invisible ve la versión nueva.'
+    : 'Escribí 3 regalos que te gustaría recibir. Solo los va a ver tu amigo invisible 🤫';
+  pintarFormDeseos(d.yo.deseos);
+
+  if (conJuego) {
+    pintarAmigo(); pintarPistas(); pintarChat(false); actualizarBadges();
+    irATab(mantenerTab ? tabActual : 'amigo');
+  } else {
+    irATab('deseos');
+  }
+  mostrar('persona');
+}
+
+function irATab(t) {
+  tabActual = t;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('activa', x.id === 'tab-' + t));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('activa', b.dataset.tab === t));
+  if (t === 'chat') pintarChat(true);
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => irATab(b.dataset.tab));
+
+// --- pestaña "Mi amigo"
+function pintarAmigo() {
+  const d = persona, cont = $('#tab-amigo'); cont.innerHTML = '';
+  const tarjeta = el('div', { class: 'papel tarjeta' + (cajaAbierta ? '' : ' oculto') },
+    el('p', { class: 'te-toco' }, '🎁 Te tocó regalarle a…'),
+    el('div', { class: 'nombre-amigo' }, d.amigo.nombre),
+    d.amigo.deseos.some(x => x.texto)
+      ? el('ul', { class: 'lista-deseos' }, d.amigo.deseos.filter(x => x.texto).map((x, i) =>
+          el('li', {}, el('span', { class: 'ico' }, ['🎁', '🎀', '⭐'][i]),
+            el('div', {}, el('div', {}, el('b', {}, x.texto)), detalle(x.link)))))
+      : el('p', { class: 'nota centro' }, 'Todavía no cargó sus deseos. Volvé a entrar más adelante 😉'),
+    chipsEvento(d),
+    el('p', { class: 'secreto' }, d.revelado ? '🎉 ¡Ya no es secreto!' : '🤫 ¡Shhh! Es un secreto.'),
+    el('div', { class: 'fila', style: 'justify-content:center;margin-top:12px' },
+      el('button', { class: 'btn verde chico', onclick: () => { chatActual = 'amigo'; irATab('chat'); } }, '💬 Escribirle'),
+      el('button', { class: 'btn oro chico', onclick: () => irATab('pistas') }, '✍️ Dejarle pistas')));
+  if (cajaAbierta) { cont.append(tarjeta); return; }
+  const caja = el('div', { class: 'caja', role: 'button', 'aria-label': 'Abrir regalo' },
+    el('div', { class: 'cuerpo' }), el('div', { class: 'tapa' }), el('div', { class: 'mono' }, '🎀'));
+  const wrap = el('div', { class: 'regalo-wrap' }, caja,
+    el('p', {}, el('b', {}, '¡Ya se hizo el sorteo!'), el('br'), 'Tocá el regalo para descubrir a tu amigo invisible'));
+  caja.onclick = () => {
+    if (caja.classList.contains('abierta')) return;
+    caja.classList.add('abierta'); confeti(); cajaAbierta = true;
+    setTimeout(() => { wrap.classList.add('oculto'); tarjeta.classList.remove('oculto'); }, 750);
+  };
+  cont.append(wrap, tarjeta);
+}
+
+// --- pestaña "Pistas"
+function pintarPistas() {
+  const d = persona, cont = $('#tab-pistas'); cont.innerHTML = '';
+  const iconos = ['1️⃣', '2️⃣', '3️⃣'];
+
+  // Pistas que me dejaron
+  cont.append(el('div', { class: 'papel' },
+    el('h2', {}, '🔍 Pistas de tu amigo invisible'),
+    el('p', { class: 'nota' }, 'Quien te regala te deja pistas sobre sí mismo. Se van abriendo en las fechas que eligió el organizador.'),
+    d.pistasRecibidas.map((p, i) => el('div', { class: 'pista' + (p.abierta ? '' : ' cerrada') },
+      el('span', { class: 'n' }, p.abierta ? iconos[i] : '🔒'),
+      el('div', {}, p.abierta
+        ? (p.texto ? el('b', {}, p.texto) : el('i', {}, 'No dejó esta pista 🤷'))
+        : (p.fecha ? 'Se abre el ' + fmtFecha(p.fecha) : 'Se abre con el gran revelado'))))));
+
+  // Mi apuesta
+  const apuesta = el('div', { class: 'papel' }, el('h2', {}, '🤔 Tu apuesta'));
+  if (d.revelado) {
+    const nom = (d.candidatos.find(c => c.id === d.apuesta) || {}).nombre;
+    apuesta.append(
+      el('p', {}, nom ? 'Apostaste que tu amigo invisible era ' : 'No hiciste tu apuesta.', nom ? el('b', {}, nom) : null),
+      el('div', { class: 'resultado' }, d.adivine === true ? '🎯 ¡Acertaste!' : d.adivine === false ? '❌ Era ' + d.regalador : '🎁 Era ' + d.regalador));
+  } else {
+    const sel = el('select', { id: 'sel-apuesta' }, el('option', { value: '' }, '— Todavía no sé —'),
+      d.candidatos.map(c => el('option', { value: c.id }, c.nombre)));
+    sel.value = d.apuesta || '';
+    apuesta.append(
+      el('p', { class: 'nota' }, '¿Quién te regala a vos? Podés cambiar tu apuesta hasta el gran revelado. ¡Ahí se ve quién la pegó! 🎯'),
+      el('label', {}, 'Creo que mi amigo invisible es…'), sel,
+      el('button', { class: 'btn verde ancho', onclick: e => ocupado(e.target, async () => {
+        const datos = await api('guardarApuesta', sesion.id, sesion.pin, sel.value);
+        toast(sel.value ? '¡Apuesta guardada! 🎯' : 'Apuesta borrada');
+        pintarPersona(datos, true);
+      }) }, 'Guardar mi apuesta'));
+  }
+  cont.append(apuesta);
+
+  // Pistas que dejo yo
+  const mis = el('div', { class: 'papel' },
+    el('h2', {}, '✍️ Tus pistas para ' + d.amigo.nombre),
+    el('p', { class: 'nota' }, 'Contale cosas de vos sin delatarte del todo 😏 Ej: "Me encanta el asado", "Siempre llego tarde".'));
+  d.misPistas.forEach((t, i) => {
+    const f = d.fechasPistas[i];
+    mis.append(el('span', { class: 'etiq' }, 'Pista ' + (i + 1) + ' · ' + (f ? 'se muestra desde el ' + fmtFecha(f) : 'se muestra en el revelado')),
+      el('input', { class: 'mi-pista', maxlength: 200, value: t, placeholder: 'Escribí tu pista ' + (i + 1), disabled: d.revelado ? 'disabled' : false }));
+  });
+  if (!d.revelado) mis.append(el('button', { class: 'btn verde ancho', onclick: e => ocupado(e.target, async () => {
+    const pistas = [...document.querySelectorAll('.mi-pista')].map(x => x.value);
+    const datos = await api('guardarPistas', sesion.id, sesion.pin, pistas);
+    toast('¡Pistas guardadas! 🕵️');
+    pintarPersona(datos, true);
+  }) }, 'Guardar mis pistas'));
+  cont.append(mis);
+}
+
+// --- pestaña "Chat"
+function nuevosTotal() { const n = persona.chat.nuevos; return n.amigo + n.regalador; }
+function actualizarBadges() {
+  const n = persona.chat.nuevos, tot = n.amigo + n.regalador, b = $('#badge-chat');
+  b.textContent = tot; b.classList.toggle('oculto', !tot);
+  const reg = persona.chat.nombreRegalador;
+  $('#sub-amigo').textContent = '🎁 Con ' + persona.amigo.nombre + (n.amigo ? ' (' + n.amigo + ')' : '');
+  $('#sub-regalador').textContent = (reg ? '🎁 Con ' + reg : '🎭 Con tu amigo invisible') + (n.regalador ? ' (' + n.regalador + ')' : '');
+}
+async function pintarChat(marcar) {
+  if (!persona || !persona.chat) return;
+  const c = persona.chat, cual = chatActual, rev = persona.revelado;
+  document.querySelectorAll('.sub-tabs button').forEach(b => b.classList.toggle('activa', b.dataset.chat === cual));
+  $('#chat-ayuda').textContent = rev ? '🎉 Ya se reveló todo: ahora todos saben quién es quién.'
+    : cual === 'amigo' ? '🤫 ' + persona.amigo.nombre + ' no sabe que sos vos. ¡Cuidado cómo escribís!'
+    : '🕵️ No sabés quién es… ¿lo podés descubrir?';
+  const otroNombre = cual === 'amigo' ? persona.amigo.nombre : (c.nombreRegalador || '🎭 Amigo invisible');
+  const caja = $('#chat-msgs'); caja.innerHTML = '';
+  const msgs = c[cual];
+  if (!msgs.length) caja.append(el('div', { class: 'chat-vacio' }, cual === 'amigo'
+    ? '¡Mandale el primer mensaje! Por ejemplo: "¿Qué talle de remera usás?"'
+    : 'Todavía no te escribió. ¡Podés escribirle vos!'));
+  msgs.forEach(m => {
+    const hora = new Date(m.f).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    caja.append(el('div', { class: 'msj ' + (m.mio ? 'mio' : 'otro') },
+      m.mio ? null : el('span', { class: 'quien' }, otroNombre), m.t, el('small', {}, hora)));
+  });
+  caja.scrollTop = caja.scrollHeight;
+  actualizarBadges();
+  if (marcar && tabActual === 'chat' && c.nuevos[cual] > 0) {
+    try {
+      persona.chat = await api('marcarLeido', sesion.id, sesion.pin, cual);
+      actualizarBadges();
+    } catch (e) { /* no pasa nada */ }
+  }
+}
+document.querySelectorAll('.sub-tabs button').forEach(b => b.onclick = () => { chatActual = b.dataset.chat; pintarChat(true); });
+$('#form-chat').onsubmit = e => {
+  e.preventDefault();
+  const inp = $('#chat-texto'), texto = inp.value.trim();
+  if (!texto) return;
+  ocupado(e.target.querySelector('button'), async () => {
+    persona.chat = await api('enviarMensaje', sesion.id, sesion.pin, chatActual, texto);
+    inp.value = '';
+    pintarChat(true);
+  });
+};
+// Revisar mensajes nuevos cada 12 segundos mientras la persona está adentro
+setInterval(async () => {
+  if (!sesion || !persona || !persona.chat || document.hidden || !$('#v-persona').classList.contains('activa')) return;
+  try {
+    const antes = JSON.stringify(persona.chat);
+    persona.chat = await api('verChats', sesion.id, sesion.pin);
+    if (JSON.stringify(persona.chat) !== antes) {
+      if (tabActual === 'chat') pintarChat(true); else actualizarBadges();
+    }
+  } catch (e) { /* sin conexión, se reintenta */ }
+}, 12000);
+
+function detalle(link) {
+  if (!link) return null;
+  if (/^https?:\/\//i.test(link)) return el('div', { class: 'det' }, el('a', { href: link, target: '_blank', rel: 'noopener' }, '🔗 Ver link'));
+  return el('div', { class: 'det' }, link);
+}
+function pintarFormDeseos(deseos) {
+  const f = $('#form-deseos'); f.innerHTML = '';
+  const ej = ['Ej: un libro de cocina', 'Ej: medias divertidas', 'Ej: un vino tinto'];
+  for (let i = 0; i < 3; i++) {
+    const d = deseos[i] || { texto: '', link: '' };
+    f.append(el('div', { class: 'deseo' },
+      el('span', { class: 'num' }, i + 1),
+      el('input', { class: 'd-texto', maxlength: 200, placeholder: ej[i], value: d.texto }),
+      el('input', { class: 'd-link', maxlength: 500, placeholder: 'Detalle o link (opcional): talle, color, link…', value: d.link })));
+  }
+  f.append(el('button', { class: 'btn verde ancho', type: 'submit' }, 'Guardar mis deseos ✨'));
+}
+$('#form-deseos').onsubmit = e => {
+  e.preventDefault();
+  const boton = e.target.querySelector('button');
+  ocupado(boton, async () => {
+    const textos = [...document.querySelectorAll('.d-texto')], links = [...document.querySelectorAll('.d-link')];
+    const deseos = textos.map((t, i) => ({ texto: t.value, link: links[i].value }));
+    const datos = await api('guardarDeseos', sesion.id, sesion.pin, deseos);
+    toast('¡Deseos guardados! 🎄');
+    pintarPersona(datos, true);
+  });
+};
+$('#btn-salir').onclick = () => { sesion = null; persona = null; $('#caja-avisos').innerHTML = ''; cargarInicio(); };
+document.querySelectorAll('[data-volver]').forEach(b => b.onclick = () => { sesion = null; persona = null; adminClave = null; cargarInicio(); });
+
+// ---------- modo presentación (gran revelado) ----------
+let pres = null;
+async function abrirPresentacion() {
+  let datos;
+  try { datos = await api('verRevelado'); } catch (e) { return toast(e.message, true); }
+  const pasos = [{ tipo: 'intro' }];
+  datos.pares.forEach(p => { pasos.push({ tipo: 'pregunta', p }); pasos.push({ tipo: 'respuesta', p }); });
+  pasos.push({ tipo: 'final', ganadores: datos.pares.filter(p => p.adivino).map(p => p.para) });
+  pres = { pasos, i: 0, titulo: datos.titulo };
+  $('#presentacion').classList.remove('oculto');
+  pintarPaso();
+}
+function pintarPaso() {
+  const paso = pres.pasos[pres.i], c = $('#pres-contenido'); c.innerHTML = '';
+  if (paso.tipo === 'intro') {
+    c.append(el('div', { class: 'tambor' }, '🥁'),
+      el('div', { class: 'pres-grande' }, '¡El gran revelado!'),
+      el('div', { class: 'pres-chico' }, pres.titulo),
+      el('div', { class: 'pres-chico', style: 'margin-top:24px;opacity:.7' }, 'Tocá ▶ para empezar'));
+  } else if (paso.tipo === 'pregunta') {
+    c.append(el('div', { class: 'pres-medio' }, '🎁 A ', paso.p.para, ' le regaló…'),
+      el('div', { class: 'tambor' }, '🥁'),
+      el('div', { class: 'pres-chico' }, paso.p.apuesta ? '🤔 ' + paso.p.para + ' apostó por: ' + paso.p.apuesta : '🤷 ' + paso.p.para + ' no hizo su apuesta'));
+  } else if (paso.tipo === 'respuesta') {
+    c.append(el('div', { class: 'pres-medio' }, '🎁 A ', paso.p.para, ' le regaló…'),
+      el('div', { class: 'pres-grande' }, paso.p.de + '!'),
+      el('div', { class: 'pres-medio' }, paso.p.adivino === true ? '🎯 ¡Lo adivinó!' : paso.p.adivino === false ? '❌ No lo adivinó' : ''));
+    confeti();
+  } else {
+    c.append(el('div', { class: 'pres-grande' }, '🏆'),
+      paso.ganadores.length
+        ? [el('div', { class: 'pres-medio' }, 'Adivinaron a su amigo invisible:'),
+           el('div', { class: 'pres-lista' }, paso.ganadores.map(n => el('div', {}, '🎯 ' + n)))]
+        : el('div', { class: 'pres-medio' }, '¡Nadie adivinó! Son unos maestros del disfraz 🎭'),
+      el('div', { class: 'pres-grande', style: 'font-size:clamp(40px,8vw,90px)' }, '¡Feliz Navidad! 🎄'));
+    confeti();
+  }
+  $('#pres-cont').textContent = (pres.i + 1) + ' / ' + pres.pasos.length;
+  $('#pres-ant').disabled = pres.i === 0;
+  $('#pres-sig').disabled = pres.i === pres.pasos.length - 1;
+}
+function moverPres(d) {
+  if (!pres) return;
+  const n = pres.i + d;
+  if (n < 0 || n >= pres.pasos.length) return;
+  pres.i = n; pintarPaso();
+}
+function cerrarPres() { pres = null; $('#presentacion').classList.add('oculto'); }
+$('#pres-sig').onclick = () => moverPres(1);
+$('#pres-ant').onclick = () => moverPres(-1);
+$('#pres-contenido').onclick = () => moverPres(1);
+$('#pres-cerrar').onclick = cerrarPres;
+document.addEventListener('keydown', e => {
+  if (!pres) return;
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); moverPres(1); }
+  if (e.key === 'ArrowLeft') moverPres(-1);
+  if (e.key === 'Escape') cerrarPres();
+});
+$('#btn-ver-revelado').onclick = abrirPresentacion;
+
+// ---------- organizador ----------
+$('#btn-org').onclick = () => {
+  const nuevo = !publico.adminConfigurado;
+  $('#admin-login-texto').textContent = nuevo
+    ? 'Primera vez: creá la clave del organizador (mínimo 4 caracteres). ¡Guardala bien!'
+    : 'Poné la clave del organizador.';
+  $('#admin-clave2').classList.toggle('oculto', !nuevo);
+  $('#btn-admin-entrar').textContent = nuevo ? 'Crear clave' : 'Entrar';
+  $('#btn-admin-entrar').dataset.nuevo = nuevo ? '1' : '';
+  $('#admin-clave').value = $('#admin-clave2').value = '';
+  mostrar('admin-login');
+};
+$('#btn-admin-entrar').onclick = () => ocupado($('#btn-admin-entrar'), async () => {
+  const clave = $('#admin-clave').value;
+  let est;
+  if ($('#btn-admin-entrar').dataset.nuevo) {
+    if (clave !== $('#admin-clave2').value) throw new Error('Las claves no coinciden.');
+    est = await api('adminCrearClave', clave);
+    publico.adminConfigurado = true;
+  } else {
+    est = await api('adminEstado', clave);
+  }
+  adminClave = clave;
+  pintarAdmin(est); mostrar('admin');
+});
+$('#admin-clave').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-admin-entrar').click(); });
+
+let adminDatos = null;
+async function adminAccion(boton, fn, ...args) {
+  return ocupado(boton, async () => {
+    const est = await api(fn, adminClave, ...args);
+    pintarAdmin(est);
+    return est;
+  });
+}
+function msjInvitacion(nombre, url) {
+  return '¡Hola' + (nombre ? ' ' + nombre : '') + '! 🎄🎁\nEste año hacemos *Amigo Invisible* en familia.\n\n' +
+    '1️⃣ Entrá a este link\n2️⃣ Elegí tu nombre\n3️⃣ Inventá un PIN de 4 números (¡no te lo olvides ni se lo digas a nadie!)\n4️⃣ Escribí 3 regalos que te gustaría recibir\n\n' + url;
+}
+function msjSorteo(nombre, url) {
+  return '¡Hola' + (nombre ? ' ' + nombre : '') + '! 🎅 *¡Ya hicimos el sorteo del Amigo Invisible!*\n\n' +
+    'Entrá con tu nombre y tu PIN para descubrir a quién le regalás y qué le gustaría recibir:\n' + url + '\n\n' +
+    '💬 Además podés chatear en secreto con tu amigo invisible, dejarle pistas sobre vos y apostar quién te regala a vos 🕵️\n\n🤫 ¡Es secreto!';
+}
+function msjRevelado(url) {
+  return '🎉 *¡Llegó el gran revelado del Amigo Invisible!*\n\nEntrá con tu nombre y tu PIN para ver quién te regaló y si ganaste tu apuesta 🎯\n' + url;
+}
+function pintarAdmin(est) {
+  est.url = APP_URL;
+  adminDatos = est;
+  $('#os-app').value = (est.avisos && est.avisos.appId) || '';
+  $('#os-key').value = '';
+  $('#os-key').placeholder = est.avisos && est.avisos.tieneKey ? '•••••••• (guardada)' : 'Pegá acá la API Key';
+  const ps = est.personas, nombre = id => (ps.find(p => p.id === id) || {}).nombre || '¿?';
+  ponerTitulo(est.config);
+  $('#est-cargaron').textContent = ps.filter(p => p.cargo).length + '/' + ps.length;
+  $('#est-sorteo').textContent = est.revelado ? '🎉' : est.sorteado ? '✅' : '⏳';
+  document.querySelectorAll('.est-juego').forEach(x => x.classList.toggle('oculto', !est.sorteado));
+  $('#est-pistas').textContent = ps.filter(p => p.pistas).length + '/' + ps.length;
+  $('#est-apuestas').textContent = ps.filter(p => p.aposto).length + '/' + ps.length;
+  $('#papel-revelado').classList.toggle('oculto', !est.sorteado);
+  $('#revelado-no').classList.toggle('oculto', est.revelado);
+  $('#revelado-si').classList.toggle('oculto', !est.revelado);
+  $('#wa-revelado').href = waLink('', msjRevelado(est.url));
+  [0, 1, 2].forEach(i => $('#c-p' + i).value = (est.config.fechasPistas || [])[i] || '');
+
+  // participantes
+  const lista = $('#lista-personas'); lista.innerHTML = '';
+  if (!ps.length) lista.append(el('p', { class: 'nota' }, 'Todavía no agregaste a nadie.'));
+  ps.forEach(p => {
+    const badge = p.cargo ? el('span', { class: 'badge b-ok' }, '✅ cargó')
+      : p.tienePin ? el('span', { class: 'badge b-falta' }, '✍️ sin deseos')
+      : el('span', { class: 'badge b-nada' }, '⏳ no entró');
+    const edit = el('div', { class: 'editar oculto' },
+      el('label', {}, 'Nombre'), el('input', { class: 'e-nom', value: p.nombre, maxlength: 40 }),
+      el('label', {}, 'WhatsApp (opcional)'), el('input', { class: 'e-tel', value: p.tel, inputmode: 'tel', placeholder: '5492614123456' }),
+      el('button', { class: 'btn verde mini', style: 'margin-top:8px', onclick: e => adminAccion(e.target, 'adminEditarPersona', p.id, edit.querySelector('.e-nom').value, edit.querySelector('.e-tel').value) }, 'Guardar'));
+    const acciones = el('div', { class: 'acciones' },
+      el('a', { class: 'btn wa mini', target: '_blank', rel: 'noopener', href: waLink(p.tel, est.sorteado ? msjSorteo(p.nombre, est.url) : msjInvitacion(p.nombre, est.url)) }, est.sorteado ? '📲 Avisar' : '📲 Invitar'),
+      el('button', { class: 'btn gris mini', onclick: () => edit.classList.toggle('oculto') }, '✏️ Editar'),
+      el('button', { class: 'btn gris mini', onclick: e => ocupado(e.target, async () => {
+        const r = await api('adminProbarAviso', adminClave, p.id);
+        toast(r.detalle, !r.ok);
+      }) }, '🔔 Probar'),
+      p.tienePin ? el('button', { class: 'btn gris mini', onclick: async e => {
+        if (await confirmar('¿Resetear el PIN de ' + p.nombre + '?\nLa próxima vez que entre va a crear uno nuevo. Sus deseos no se borran.', 'Resetear')) adminAccion(e.target, 'adminResetPin', p.id);
+      } }, '🔑 Resetear PIN') : null,
+      est.sorteado ? null : el('button', { class: 'btn gris mini', onclick: async e => {
+        if (await confirmar('¿Quitar a ' + p.nombre + '? Se borran sus deseos.', 'Quitar')) adminAccion(e.target, 'adminQuitarPersona', p.id);
+      } }, '🗑️'));
+    lista.append(el('div', { class: 'persona' },
+      el('div', { class: 'cab' }, el('span', { class: 'nom' }, p.nombre), p.tel ? el('span', { title: p.tel }, '📱') : null,
+        p.avisos ? el('span', { class: 'badge b-push' }, '🔔 avisos') : null, badge),
+      acciones, edit));
+  });
+  $('#agregar-personas').classList.toggle('oculto', est.sorteado);
+
+  // restricciones (agrupadas por pareja)
+  const rl = $('#lista-restr'); rl.innerHTML = '';
+  const set = new Set(est.restricciones), vistos = new Set();
+  est.restricciones.forEach(r => {
+    const [a, b] = r.split('>');
+    const clavePar = [a, b].sort().join('|');
+    if (vistos.has(clavePar)) return; vistos.add(clavePar);
+    const ambos = set.has(b + '>' + a);
+    rl.append(el('div', { class: 'restr' },
+      el('span', {}, nombre(a) + (ambos ? '  ↔  ' : '  →  ') + nombre(b)),
+      el('small', { class: 'nota', style: 'margin:0' }, ambos ? 'ninguno al otro' : 'solo en ese sentido'),
+      est.sorteado ? null : el('button', { class: 'btn gris mini', onclick: e => adminAccion(e.target, 'adminQuitarRestriccion', a, b) }, '✖')));
+  });
+  if (!est.restricciones.length) rl.append(el('p', { class: 'nota' }, 'Sin restricciones extra todavía.'));
+  ['#r-a', '#r-b'].forEach(s => {
+    const sel = $(s), prev = sel.value; sel.innerHTML = '';
+    ps.forEach(p => sel.append(el('option', { value: p.id }, p.nombre)));
+    if (prev) sel.value = prev;
+  });
+  $('#agregar-restr').classList.toggle('oculto', est.sorteado || ps.length < 2);
+
+  // sorteo
+  $('#sorteo-pendiente').classList.toggle('oculto', est.sorteado);
+  $('#sorteo-hecho').classList.toggle('oculto', !est.sorteado);
+  const faltan = ps.filter(p => !p.cargo).map(p => p.nombre);
+  $('#sorteo-aviso').textContent = ps.length < 3 ? 'Hacen falta al menos 3 participantes.'
+    : faltan.length ? '⚠️ Todavía no cargaron sus deseos: ' + faltan.join(', ') + '. Podés sortear igual: van a poder cargarlos después.'
+    : '🎉 ¡Todos cargaron sus deseos! Ya podés sortear.';
+  $('#btn-sortear').disabled = ps.length < 3;
+  $('#wa-grupo').href = waLink('', msjSorteo('', est.url));
+  const la = $('#lista-avisos'); la.innerHTML = '';
+  ps.forEach(p => la.append(el('div', { class: 'restr' }, el('span', {}, p.nombre),
+    el('a', { class: 'btn wa mini', target: '_blank', rel: 'noopener', href: waLink(p.tel, msjSorteo(p.nombre, est.url)) }, '📲 Avisar'))));
+
+  // invitación y config
+  $('#wa-invitar-grupo').href = waLink('', msjInvitacion('', est.url));
+  $('#url-app').value = est.url;
+  $('#c-titulo').value = est.config.titulo; $('#c-fecha').value = est.config.fecha;
+  $('#c-presu').value = est.config.presupuesto; $('#c-mutuos').checked = est.config.evitarMutuos;
+  $('#c-mutuos').disabled = est.sorteado;
+}
+
+$('#btn-agregar').onclick = e => {
+  const v = $('#nuevos').value;
+  if (!v.trim()) return toast('Escribí al menos un nombre', true);
+  adminAccion(e.target, 'adminAgregarPersonas', v).then(est => { if (est) { $('#nuevos').value = ''; toast('¡Agregados! 🎉'); } });
+};
+$('#btn-restr').onclick = e => {
+  const a = $('#r-a').value, b = $('#r-b').value;
+  if (a === b) return toast('Elegí dos personas distintas', true);
+  adminAccion(e.target, 'adminAgregarRestriccion', a, b, $('#r-ambos').checked).then(est => est && toast('Restricción agregada'));
+};
+$('#btn-sortear').onclick = async e => {
+  if (!await confirmar('¿Hacemos el sorteo ahora? 🎲\nDespués ya no se pueden agregar personas ni restricciones (salvo que lo deshagas).', '¡Sortear!')) return;
+  const est = await adminAccion(e.target, 'adminSortear');
+  if (est) { confeti(); toast('¡Sorteo hecho! 🎉'); }
+};
+$('#btn-deshacer').onclick = async e => {
+  if (!await confirmar('¿Deshacer el sorteo?\nSe borran también los chats, las pistas y las apuestas. Si alguien ya vio a su amigo invisible, al volver a sortear le puede tocar otro.', 'Deshacer')) return;
+  adminAccion(e.target, 'adminDeshacerSorteo').then(est => est && toast('Sorteo deshecho'));
+};
+$('#btn-config').onclick = e => adminAccion(e.target, 'adminGuardarConfig', {
+  titulo: $('#c-titulo').value, fecha: $('#c-fecha').value, presupuesto: $('#c-presu').value, evitarMutuos: $('#c-mutuos').checked,
+  fechasPistas: [0, 1, 2].map(i => $('#c-p' + i).value)
+}).then(est => est && toast('Guardado ✅'));
+$('#btn-revelar').onclick = async e => {
+  if (!await confirmar('¿Activar el gran revelado? 🎉\nTodos van a poder ver quién le regaló a quién. Las apuestas y las pistas ya no se pueden cambiar.', '¡Revelar!')) return;
+  const est = await adminAccion(e.target, 'adminRevelar', true);
+  if (est) { confeti(); toast('¡Revelado activado! 🎉'); }
+};
+$('#btn-ocultar-revelado').onclick = async e => {
+  if (!await confirmar('¿Ocultar el revelado?\nVuelve a quedar todo en secreto.', 'Ocultar')) return;
+  adminAccion(e.target, 'adminRevelar', false).then(est => est && toast('Revelado oculto 🙈'));
+};
+$('#btn-presentacion').onclick = abrirPresentacion;
+$('#btn-cero').onclick = async e => {
+  if (!await confirmar('¿Seguro? Se borra TODO: participantes, deseos, restricciones y sorteo.', 'Borrar todo')) return;
+  if (!await confirmar('Última confirmación: esto no se puede deshacer.', 'Sí, borrar')) return;
+  adminAccion(e.target, 'adminEmpezarDeCero').then(est => est && toast('Listo, empezamos de cero'));
+};
+$('#btn-avisos').onclick = e => adminAccion(e.target, 'adminGuardarAvisos', {
+  appId: $('#os-app').value, apiKey: $('#os-key').value, urlApp: APP_URL
+}).then(est => est && toast('Notificaciones guardadas ✅ Recargá la página para activarlas.'));
+$('#btn-admin-salir').onclick = () => { adminClave = null; cargarInicio(); };
+
+nieve();
+cargarInicio();
+</script>
+</body>
+</html>

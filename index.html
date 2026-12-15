@@ -568,9 +568,42 @@ function confirmar(texto, si = 'Sí') {
 async function ocupado(boton, fn) {
   if (boton) boton.disabled = true;
   try { return await fn(); }
-  catch (e) { toast(e.message || 'Algo salió mal', true); }
+  catch (e) {
+    // Un TypeError acá significa que la página perdió datos de la sesión (p. ej. el celular la "congeló")
+    if (e instanceof TypeError) sesionPerdida();
+    else toast(e.message || 'Algo salió mal', true);
+  }
   finally { if (boton) boton.disabled = false; }
 }
+
+function sesionPerdida() {
+  sesion = null; persona = null; adminClave = null;
+  const c = $('#caja-avisos'); if (c) c.innerHTML = '';
+  cargarInicio().then(() => toast('⏰ Pasó mucho tiempo. Volvé a entrar con tu nombre y tu PIN.', true));
+}
+
+// Si la app estuvo un rato largo en segundo plano, al volver se actualiza sola
+let ocultaDesde = 0;
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden) { ocultaDesde = Date.now(); return; }
+  if (!ocultaDesde || Date.now() - ocultaDesde < 20 * 60 * 1000) return;
+  ocultaDesde = 0;
+  const enPersona = $('#v-persona').classList.contains('activa');
+  const enAdmin = $('#v-admin').classList.contains('activa');
+  if (!enPersona && !enAdmin) return;
+  try {
+    if (enPersona) {
+      if (!sesion) return sesionPerdida();
+      pintarPersona(await api('entrar', sesion.id, sesion.pin), true);
+    } else {
+      if (!adminClave) return sesionPerdida();
+      pintarAdmin(await api('adminEstado', adminClave));
+    }
+  } catch (e) {
+    if (/conexión|Google no respondió/.test(e.message)) toast(e.message, true);
+    else sesionPerdida();
+  }
+});
 function nieve() {
   const n = $('#nieve'), copos = ['❄', '❅', '•', '✦'];
   for (let i = 0; i < 34; i++) {

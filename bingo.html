@@ -43,6 +43,7 @@ dialog::backdrop{background:#12033acc}
 #carton button[aria-pressed=true]{background:var(--verde);color:#fff;box-shadow:inset 0 0 0 4px var(--oro)}
 #grito{font-size:29px;text-align:center;background:var(--oro);color:var(--tinta);border-radius:14px;padding:14px;margin-top:12px}
 .nota{font-size:15px;text-align:center;margin:14px 0}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.chips button{padding:0;background:#e6def5;color:var(--tinta)}.chips button[aria-pressed=true]{background:var(--verde);color:#fff}
 /* tele */
 #tele{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:0 2vw 1.6vh;gap:1.2vh}
 #tele header{display:flex;justify-content:space-between;align-items:center}
@@ -73,15 +74,16 @@ aside ol{list-style:none;margin:0;padding:0}aside li{padding:.55vh 0;border-top:
  <svg class="bola" viewBox="0 0 200 234" aria-hidden="true"></svg><h1>Bingo Musical de Navidad</h1>
  <form id="entrada"><p>Escuchá la canción en la tele y, si está en tu cartón, tocala.</p>
   <input id="nombre" maxlength="18" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="off" required>
+  <p>¿Qué partida dice la tele?</p><div class="chips" id="ch1"></div>
   <button class="p">Quiero mi cartón</button>
   <button class="s" type="button" id="irTele">Soy la compu de la tele</button></form>
  <section id="juego" hidden>
-  <div class="cab"><div><small>Cartón de</small><div class="t" id="quien"></div></div><div style="text-align:right"><small>Número</small><b id="num"></b></div></div>
+  <div class="cab"><div><small>Partida <span id="npar"></span>, cartón de</small><div class="t" id="quien"></div></div><div style="text-align:right"><small>Número</small><b id="num"></b></div></div>
   <div id="carton"></div><div id="grito" class="t" role="status" hidden></div>
   <p class="nota">Una fila de 3 es línea. Las 12 son bingo. Si te equivocaste, tocá de nuevo.</p>
   <div class="fila" style="justify-content:center"><button class="s" id="otro">Cambiar de cartón</button></div>
  </section>
- <dialog id="conf"><p>¿Seguro? Se borra este cartón y te toca uno nuevo.</p><div class="fila"><button class="p" id="confSi">Sí, cambiar</button><button id="confNo">No, me quedo con este</button></div></dialog>
+ <dialog id="conf"><p>Se borra este cartón y te toca uno nuevo. ¿Qué partida dice la tele?</p><div class="chips" id="ch2" style="margin-bottom:16px"></div><div class="fila"><button class="p" id="confSi">Cambiar</button><button id="confNo">No, me quedo con este</button></div></dialog>
 </main>
 
 <main id="tele" hidden>
@@ -93,8 +95,8 @@ aside ol{list-style:none;margin:0;padding:0}aside li{padding:.55vh 0;border-top:
  <div class="pie"><div id="barra"><i></i></div><div class="fila">
   <button class="p" id="bSig">Siguiente (espacio)</button><button id="bPau">Pausa (P)</button><button id="bTit">Mostrar video (T)</button><button id="bCon">Controlar cartón (C)</button>
   <button class="s" id="bPro">Probar los videos</button><button class="s" id="bNue">Partida nueva</button></div></div>
- <dialog id="ver"><div class="t">Controlar cartón</div><form id="fver" class="fila" style="margin-top:12px"><input id="nver" inputmode="numeric" maxlength="4" placeholder="Número del cartón" aria-label="Número del cartón" style="flex:1;border:2px solid #cbb"><button class="p">Controlar</button><button type="button" id="cver">Cerrar</button></form><h2 id="rver" style="margin-top:14px" role="status"></h2><div id="res"></div></dialog>
- <dialog id="nue"><p>¿Empezar una partida nueva? Se borra la lista de canciones que ya salieron.</p><div class="fila"><button class="p" id="nueSi">Sí, empezar de cero</button><button id="nueNo">No</button></div></dialog>
+ <dialog id="ver"><div class="t">Controlar cartón</div><form id="fver" class="fila" style="margin-top:12px"><input id="nver" inputmode="numeric" maxlength="5" placeholder="Número del cartón" aria-label="Número del cartón" style="flex:1;border:2px solid #cbb"><button class="p">Controlar</button><button type="button" id="cver">Cerrar</button></form><h2 id="rver" style="margin-top:14px" role="status"></h2><div id="res"></div></dialog>
+ <dialog id="nue"><p>¿Empezar una partida nueva? Se borra la lista de canciones que ya salieron y todos tienen que cambiar de cartón.</p><div class="fila"><button class="p" id="nueSi">Sí, empezar de cero</button><button id="nueNo">No</button></div></dialog>
 </main>
 <script>
 {
@@ -124,7 +126,32 @@ Gasolina|Daddy Yankee|14|CCF1_jI8Prk|GJP9ZTsgxJs
 Loquita|Márama|10|2wsk_UsKgi4|RA6fRpVQ0ys
 Bombón asesino|Los Palmeras|20|UeFC_9oGqWg|FVJgWBMzqME
 Muchachos|La Mosca|36|i4t1bGD-j9M|fyoZLEGfhZw
-Don|Miranda!|126|eap0G9ldKc0|8Dvy2E9lHT8`;
+Don|Miranda!|126|eap0G9ldKc0|8Dvy2E9lHT8
+Cupido|Tini|12|4k1fm6YNsg8|_cj_FxABhv8
+La Triple T|Tini|57|SydGHrvcTZA|4TKK4qF5xGE
+Automático|María Becerra|87|H0Gk2wGNtIk|Jp5_mLQMIgE
+No_se_ve|Emilia y Ludmilla|110|fLzU21ltH4U|ZegxYrj1J_Y
+Como si no importara|Emilia y Duki|66|00uPgn-8Nvg|VeZwygbDV_U
+My Immortal|Ke Personajes|33|DFswyIQyrl8|gPZnCkXtkzs
+Te mentiría|La K'onga y Luck Ra|13|lGRdhPlhbwc|KfsM-114hzg
+Universo paralelo|La K'onga y Nahuel Pennisi|42|rrrSGplAgOs|T6Es4yNHEIM
+Que me falte todo|Luck Ra y Abel Pintos|14|MAxuiSvA9hM|KEa7OY6C2Vs
+Adán y Eva|Paulo Londra|10|aSjflT_J0Xo|thhes6hOVoM
+La trampa es ley|Lit Killah|10|qyc07COpZDQ|5T4ReL_Ml-I
+Además de mí|Rusherking y amigos|98|dQlihE2-HLM|TUsu2pm4294
+Colocao|Nicki Nicole|23|kh1sF-sbkbw|kh1sF-sbkbw
+Real Gangsta Love|Trueno|51|gaxbVfsoF6Q|JuhL_NGVI0I
+Con otra|Cazzu|42|OA3KsYPhZbw|zxADYStFqkQ
+La bicicleta|Carlos Vives y Shakira|126|-UV0QGLmYys|MTGcsIm6KbA
+Provenza|Karol G|12|ca48oMV59LU|yJDJ9eWx3ac
+Me rehúso|Danny Ocean|12|aDCcLQto5BM|QDKsps66Nps
+Cómo te atreves|Morat|24|_gm5piKnrS4|28fgsTXyydY
+La bachata|Manuel Turizo|45|TiM_TFpT_DE|D6Ju9CyOB-I
+Locuras contigo|Rombai|10|_g4wxxyqnT4|W1zEcZ1zeCs
+Por amarte así|Agapornis|14|Q3TvHLG6So8|M_acts06Tn0
+Sin principio ni final|Abel Pintos|38|-n7G5Dqb3UM|dhA2xagqazY
+Hawái|Maluma|59|pK060iUFWXg|FWgkHIzS1b8
+Fanático|Lali|28|2PRy0ccz4Qc|ciCdqMA7_Hg`;
 const NAC=`De música ligera|Soda Stereo|42|T_FkEw27XJ0|OX-us7PEfkc
 Persiana americana|Soda Stereo|14|LalPz4lIZYk|iURexk-09uE
 Lamento boliviano|Enanitos Verdes|10|hReAuaAuJOE|lYC5wlY8d6A
@@ -139,7 +166,22 @@ No me arrepiento de este amor|Gilda|12|8iUkmnLc1ec|pw4EXhVHKQ8
 Violeta|Alcides|10|F-Az_HQmTRM|ChnTrUe511M
 Qué tendrá el petiso|Ricky Maravilla|48|kNuMek9vwxI|5rhd5fRaZNo
 Wadu wadu|Virus|36|iBCD4tsbHeE|kG27hi_Rk9o
-Macarena|Los del Río|34|zWaymcVmJ-A|feqwA-vN3Qs`;
+Macarena|Los del Río|34|zWaymcVmJ-A|feqwA-vN3Qs
+La guitarra|Los Auténticos Decadentes|15|ID-iJOw9rLo|Btp4vN7xFzo
+Loco (tu forma de ser)|Los Auténticos Decadentes|27|fgXDHQm5eq4|W55nd3X12es
+Vasos vacíos|Los Fabulosos Cadillacs y Celia Cruz|14|3AxwmES4ZyE|z1cnm5M8Iy4
+Mal bicho|Los Fabulosos Cadillacs|21|m0Lc9pjFzm4|RLh5BeuPqXI
+Sin documentos|Los Rodríguez|12|BUKHMGiW_rY|t3a2ak5nJ7o
+Mi enfermedad|Fabiana Cantilo|12|1YfCh5NLE30|8z7CH3KmY_k
+Cuando pase el temblor|Soda Stereo|22|ZNzYr4U7Zs8|UEchfRz0D8Q
+Demoliendo hoteles|Charly García|17|Mm3IgrVsu24|DeMCz0O7-FM
+El amor después del amor|Fito Páez|36|knvgOdKPaMQ|PgEYmNmMFEQ
+La bestia pop|Los Redondos|17|PAq7xAqXTxk|kVNuaoIuGbw
+Fuiste|Gilda|28|VEwol1ly7Gk|Gc6PwyKBjSw
+Soy cordobés|Rodrigo|47|EZaO0mgpy6I|WCQDgswLDk8
+La ventanita|Grupo Sombras|74|Ykt2edUBEyA|tVf7AxjSX8Q
+Para no olvidar|Los Rodríguez|15|bKcv-D2YwP0|JUwTh6fZugQ
+Luz de día|Enanitos Verdes|17|GCXM-_xR9BM|9A-XPAv1n3g`;
 const ING=`Billie Jean|Michael Jackson|76|Zi_XLOBDo_Y|Kr4EQDVETuA
 Livin' on a Prayer|Bon Jovi|82|lDK9QqIzhwk|2ognf_oRQWM
 I Wanna Dance with Somebody|Whitney Houston|74|eH3giaIzONA|oKWPYxXkAS0
@@ -149,7 +191,17 @@ Wannabe|Spice Girls|42|gJLIiF15wjQ|XKQsgb5M2jU
 I Want It That Way|Backstreet Boys|46|4fndeDfaWCg|qjlVAsvQLM8
 Blinding Lights|The Weeknd|132|4NRXx6U8ABQ|fHI8X4OXluQ
 Shake It Off|Taylor Swift|14|nfWlot6h_JM|Z4A9ZZo_rAE
-APT.|Rosé y Bruno Mars|24|ekr2nIex040|Dw3JSLBNf04`;
+APT.|Rosé y Bruno Mars|24|ekr2nIex040|Dw3JSLBNf04
+Girls Just Want to Have Fun|Cyndi Lauper|45|PIb6AZdTr-A|jRr5EasAq84
+Sweet Child O' Mine|Guns N' Roses|14|1w7OgIMMRc4|qoflJn7zkFM
+The Final Countdown|Europe|110|9jK-NcRmVcw|cZid3J36wH8
+Eye of the Tiger|Survivor|75|btPJPFnesV4|_qDML_BCju8
+Like a Prayer|Madonna|188|79fzeNUqQbQ|PCrnwywJrKg
+Thriller|Michael Jackson|40|4V90AmXnguw|xgMb_WDypEg
+...Baby One More Time|Britney Spears|54|C-u5WLJ9Yk4|nbmVTIYkbOo
+Uptown Funk|Bruno Mars|10|OPf0YbXqDm0|W8FUmkw3a4U
+Levitating|Dua Lipa|22|TUVcZfQe-Kw|ovG2QwiObhk
+Flowers|Miley Cyrus|24|G7KNmW9a75Y|QNv8iODCAwE`;
 const DURA=40, REVELA=15; // segundos que suena cada tema, y a cuántos aparece el título
 const parse=s=>s.split('\n').map(l=>{const [t,a,s,...v]=l.split('|');return{t,a,s:+s,v}});
 const G=[parse(ACT),parse(NAC),parse(ING)],C=G.flat(),ini=[0,G[0].length,G[0].length+G[1].length];
@@ -157,8 +209,12 @@ const $=i=>document.getElementById(i);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const azar=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const mezcla=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-// El número define el cartón: 6 actuales, 4 clásicos y 2 en inglés
-const cartonDe=n=>{const r=azar(n*7919);return mezcla([6,4,2].flatMap((k,g)=>mezcla(G[g].map((_,i)=>ini[g]+i),r).slice(0,k)),r)};
+// Cada partida usa 50 de las 100: la 2 no repite ninguna de la 1; de la 3 a la 6 se mezclan todas
+const PART=6,POR=[25,15,10];
+const temas=p=>{const r=azar(p<3?2026:p*104729);return G.map((g,k)=>{const m=mezcla(g.map((_,i)=>ini[k]+i),r);return p===2?m.slice(POR[k],POR[k]*2):m.slice(0,POR[k])})};
+// El número define el cartón: la primera cifra es la partida. 6 actuales, 4 clásicos y 2 en inglés
+const partDe=n=>Math.floor(n/10000);
+const cartonDe=n=>{const r=azar(n*7919),T=temas(partDe(n));return mezcla([6,4,2].flatMap((k,g)=>mezcla(T[g],r).slice(0,k)),r)};
 const nodo=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
 
 // pista de baile y bola de espejos
@@ -171,61 +227,63 @@ for(let f=0;f<11;f++){const a0=-Math.PI/2+f*Math.PI/11,a1=a0+Math.PI/11,y0=132+9
 document.querySelectorAll('.bola').forEach(b=>b.innerHTML=g)}
 
 const movil=()=>{
- $('movil').hidden=false;let e=lee('bingo-carton');
+ $('movil').hidden=false;let e=lee('bingo-carton2'),par=1;
+ const chips=(id,sel)=>{par=sel;$(id).replaceChildren(...Array.from({length:PART},(_,i)=>{const b=nodo('button',i+1);b.type='button';b.setAttribute('aria-label','Partida '+(i+1));b.setAttribute('aria-pressed',i+1===sel);b.onclick=()=>chips(id,i+1);return b}))};chips('ch1',1);
  const dibuja=()=>{
   $('entrada').hidden=!!e;$('juego').hidden=!e;if(!e)return;
-  $('quien').textContent=e.nombre;$('num').textContent=e.n;const ids=cartonDe(e.n);
+  $('quien').textContent=e.nombre;$('num').textContent=e.n;$('npar').textContent=partDe(e.n);const ids=cartonDe(e.n);
   $('carton').replaceChildren(...ids.map((id,i)=>{const b=document.createElement('button');b.append(nodo('b',C[id].t),nodo('span',C[id].a));
-   b.setAttribute('aria-pressed',e.m.includes(i));b.onclick=()=>{e.m=e.m.includes(i)?e.m.filter(x=>x!==i):[...e.m,i];guarda('bingo-carton',e);b.setAttribute('aria-pressed',e.m.includes(i));grito()};return b}));grito()};
+   b.setAttribute('aria-pressed',e.m.includes(i));b.onclick=()=>{e.m=e.m.includes(i)?e.m.filter(x=>x!==i):[...e.m,i];guarda('bingo-carton2',e);b.setAttribute('aria-pressed',e.m.includes(i));grito()};return b}));grito()};
  const grito=()=>{const lin=[0,1,2,3].some(f=>[0,1,2].every(c=>e.m.includes(f*3+c))),bin=e.m.length===12;
   $('grito').hidden=!lin&&!bin;$('grito').textContent=bin?'¡Gritá BINGO!':'¡Tenés línea! Gritá si sos el primero'};
- const nuevo=nombre=>{e={nombre,n:1000+Math.floor(Math.random()*9000),m:[]};guarda('bingo-carton',e);dibuja()};
+ const nuevo=nombre=>{e={nombre,n:par*10000+Math.floor(Math.random()*10000),m:[]};guarda('bingo-carton2',e);dibuja()};
  $('entrada').onsubmit=ev=>{ev.preventDefault();nuevo($('nombre').value.trim()||'Jugador')};
  $('irTele').onclick=()=>{location.hash='tele';location.reload()};
- $('otro').onclick=()=>$('conf').showModal();$('confNo').onclick=()=>$('conf').close();$('confSi').onclick=()=>{$('conf').close();nuevo(e.nombre)};
+ $('otro').onclick=()=>{chips('ch2',partDe(e.n)%PART+1);$('conf').showModal()};$('confNo').onclick=()=>$('conf').close();$('confSi').onclick=()=>{$('conf').close();nuevo(e.nombre)};
  dibuja()};
 
 const tele=()=>{
  $('tele').hidden=false;$('tele').style.height='calc(100vh - 30px)';
- let e=lee('bingo-tele'),yt=null,act=null,alt=0,rev=false,fin=true,prueba=null,malos=lee('bingo-malos')||[];
- const nueva=()=>{e={orden:mezcla(C.map((_,i)=>i),Math.random),k:0,vistos:[]};guarda('bingo-tele',e)};if(!e||e.orden.length!==C.length)nueva();
+ let e=lee('bingo-tele2'),yt=null,act=null,alt=0,rev=false,fin=true,prueba=null,corta=false,malos=lee('bingo-malos2')||[];
+ const nueva=()=>{const p=e?.p?e.p%PART+1:1;e={p,orden:mezcla(temas(p).flat(),Math.random),k:0,vistos:[]};guarda('bingo-tele2',e)};if(!e)nueva();
  const barra=p=>$('barra').firstChild.style.width=Math.max(0,Math.min(100,p))+'%';
  const tapa=(t,p,d)=>{$('tapa').hidden=false;$('tt').textContent=t;$('tp').textContent=p;$('disco').toggleAttribute('hidden',!d)};
- const pinta=()=>{$('cuenta').textContent=e.k?`Canción ${e.k} de ${C.length}`:'';$('lista').replaceChildren(...[...e.vistos].reverse().map(i=>nodo('li',C[i].t+' · '+C[i].a)))};
- const revela=()=>{if(act===null||prueba)return;if(!rev){rev=true;e.vistos.push(act);guarda('bingo-tele',e);pinta()}
+ const pinta=()=>{$('cuenta').textContent=`Partida ${e.p}`+(e.k?` · Canción ${e.k} de ${e.orden.length}`:'');$('lista').replaceChildren(...[...e.vistos].reverse().map(i=>nodo('li',C[i].t+' · '+C[i].a)))};
+ const revela=()=>{if(act===null||prueba)return;if(!rev){rev=true;e.vistos.push(act);guarda('bingo-tele2',e);pinta()}
   $('tapa').hidden=true;$('cartel').hidden=false;$('ct').textContent=C[act].t;$('ca').textContent=C[act].a};
  const regalo=()=>{revela();tapa('¡Regalo!','El video no anda. Si tenés este tema, marcalo igual: '+C[act].t+' · '+C[act].a,false);$('cartel').hidden=true;fin=true};
  const carga=()=>yt.loadVideoById({videoId:C[act].v[alt],startSeconds:C[act].s});
- const siguiente=()=>{if(!yt||prueba||$('ver').open||$('nue').open)return;if(act!==null&&!rev)revela();
-  if(e.k>=C.length){yt.stopVideo();act=null;$('cartel').hidden=true;tapa('¡Salieron todas!','Apretá Partida nueva para jugar otra vez',false);return}
-  act=e.orden[e.k++];guarda('bingo-tele',e);alt=0;rev=false;fin=false;barra(0);$('cartel').hidden=true;tapa('¿Qué canción es?','El título aparece en unos segundos',true);pinta();
+ const siguiente=()=>{if(prueba){corta=true;return}if(!yt||$('ver').open||$('nue').open)return;if(act!==null&&!rev)revela();
+  if(e.k>=e.orden.length){yt.stopVideo();act=null;$('cartel').hidden=true;tapa('¡Salieron todas!','Apretá Partida nueva para jugar otra vez',false);return}
+  act=e.orden[e.k++];guarda('bingo-tele2',e);alt=0;rev=false;fin=false;barra(0);$('cartel').hidden=true;tapa('¿Qué canción es?','El título aparece en unos segundos',true);pinta();
   if(malos.includes(act)){yt.stopVideo();regalo()}else carga()};
  const falla=()=>{if(prueba){prueba.falla();return}if(act===null)return;if(alt===0){alt=1;carga()}else regalo()};
  const pausa=()=>{if(!yt||prueba||act===null)return;yt.getPlayerState()===1?yt.pauseVideo():(fin=true,yt.playVideo())};
  setInterval(()=>{if(!yt||act===null||prueba||fin||!yt.getCurrentTime)return;if(yt.getPlayerState()!==1)return;
   const s=yt.getCurrentTime()-C[act].s;if(s<0||s>DURA+30)return;barra(s/DURA*100);
   yt.setVolume(s>DURA-3?Math.max(5,(DURA-s)/3*100):100);if(s>=REVELA&&!rev)revela();if(s>=DURA){fin=true;yt.pauseVideo();yt.setVolume(100)}},250);
- const probar=async()=>{if(!yt||prueba)return;const mal=[];act=null;$('cartel').hidden=true;
-  for(let i=0;i<C.length;i++){let ok=false;for(const v of C[i].v){tapa('Probando '+(i+1)+' de '+C.length,mal.length?'No anduvieron: '+mal.map(x=>C[x].t).join(', '):'Tarda unos 3 minutos',true);barra(i/C.length*100);
+ const probar=async()=>{if(!yt||prueba)return;const mal=[],lista=[...e.orden,...C.map((_,i)=>i).filter(i=>!e.orden.includes(i))];let hechos=0;corta=false;act=null;$('cartel').hidden=true;
+  for(const i of lista){if(corta)break;let ok=false;for(const v of C[i].v){tapa('Probando '+(hechos+1)+' de '+C.length,mal.length?'No anduvieron: '+mal.map(x=>C[x].t).join(', '):'Tarda unos 6 minutos. Con la barra espaciadora la cortás',true);barra(hechos/C.length*100);
     ok=await new Promise(r=>{const t0=Date.now();const x=setInterval(()=>{if(yt.getPlayerState()===1&&yt.getVideoData().video_id===v&&yt.getCurrentTime()>0)f(true);else if(Date.now()-t0>9000)f(false)},150);const f=q=>{clearInterval(x);prueba={falla(){}};r(q)};prueba={falla:()=>f(false)};yt.mute();yt.loadVideoById({videoId:v,startSeconds:C[i].s})});if(ok)break}
-   if(!ok)mal.push(i)}
-  prueba=null;malos=mal;guarda('bingo-malos',mal);yt.stopVideo();yt.unMute();barra(0);
-  tapa(mal.length?'Fallaron '+mal.length:'¡Andan todos!',mal.length?mal.map(x=>C[x].t).join(', ')+'. Cuando salgan, se dan de regalo.':'Apretá la barra espaciadora para empezar',false)};
+   if(!ok)mal.push(i);hechos++}
+  prueba=null;const vistos=lista.slice(0,hechos);malos=[...malos.filter(i=>!vistos.includes(i)),...mal];guarda('bingo-malos2',malos);yt.stopVideo();yt.unMute();barra(0);
+  tapa(mal.length?'Fallaron '+mal.length:hechos<C.length?'Probados '+hechos+', andan todos':'¡Andan todos!',mal.length?mal.map(x=>C[x].t).join(', ')+'. Cuando salgan, se dan de regalo.':'Apretá la barra espaciadora para empezar',false)};
  const abre=()=>{if(prueba)return;if(yt&&act!==null&&!fin)yt.pauseVideo();$('nver').value='';$('rver').textContent='';$('res').replaceChildren();$('ver').showModal();$('nver').focus()};
- $('fver').onsubmit=ev=>{ev.preventDefault();const n=+$('nver').value;if(!(n>=1000&&n<=9999)){$('rver').textContent='El número tiene 4 cifras';$('res').replaceChildren();return}
+ $('fver').onsubmit=ev=>{ev.preventDefault();const n=+$('nver').value;if(!(n>=10000&&n<(PART+1)*10000)){$('rver').textContent='El número tiene 5 cifras y empieza con la partida';$('res').replaceChildren();return}
+  if(partDe(n)!==e.p){$('rver').textContent='Ese cartón es de la partida '+partDe(n)+' y estamos en la '+e.p;$('res').replaceChildren();return}
   const ids=cartonDe(n),ok=ids.map(i=>e.vistos.includes(i)),q=ok.filter(Boolean).length,l=[0,1,2,3].filter(f=>[0,1,2].every(c=>ok[f*3+c])).length;
   $('rver').textContent=q===12?'¡BINGO! Salieron las 12':(l?(l===1?'¡Tiene línea! ':'¡Tiene '+l+' líneas! '):'Todavía no tiene línea. ')+'Salieron '+q+' de 12';
   $('res').replaceChildren(...ids.map((i,j)=>{const d=nodo('div',(ok[j]?'✓ ':'')+C[i].t);if(ok[j])d.className='si';return d}))};
  $('cver').onclick=()=>$('ver').close();
  $('bSig').onclick=siguiente;$('bPau').onclick=pausa;$('bTit').onclick=revela;$('bCon').onclick=abre;$('bPro').onclick=probar;
  $('bNue').onclick=()=>{if(!prueba)$('nue').showModal()};$('nueNo').onclick=()=>$('nue').close();
- $('nueSi').onclick=()=>{$('nue').close();nueva();act=null;fin=true;if(yt)yt.stopVideo();$('cartel').hidden=true;barra(0);tapa('¿Listos?','Apretá la barra espaciadora para la primera canción',false);pinta()};
+ $('nueSi').onclick=()=>{$('nue').close();nueva();act=null;fin=true;if(yt)yt.stopVideo();$('cartel').hidden=true;barra(0);tapa('Partida '+e.p,'Cambien todos de cartón y elijan la partida '+e.p,false);pinta()};
  document.querySelectorAll('.pie button').forEach(b=>b.addEventListener('click',()=>b.blur()));
  addEventListener('keydown',ev=>{if(document.querySelector('dialog[open]')||ev.repeat||ev.metaKey||ev.ctrlKey)return;const k=ev.key.toLowerCase();
   const f={' ':siguiente,arrowright:siguiente,pagedown:siguiente,p:pausa,t:revela,c:abre}[k];if(f){ev.preventDefault();f()}});
  // si se clickea el video, el teclado queda adentro: lo devolvemos a la página
  addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')document.activeElement.blur()},300));
- pinta();if(e.k)tapa('Seguimos','Van '+e.k+' canciones. Apretá la barra espaciadora para la próxima',false);
+ pinta();tapa('Partida '+e.p,'Apretá la barra espaciadora para la primera canción',false);if(e.k)tapa('Seguimos','Van '+e.k+' canciones. Apretá la barra espaciadora para la próxima',false);
  if(!location.protocol.startsWith('http'))tapa('Falta subirlo','YouTube no funciona abriendo el archivo directo: abrilo desde su link',false);
  window.onYouTubeIframeAPIReady=()=>{const y=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,iv_load_policy:3,origin:location.origin},events:{onReady:()=>{yt=y},onError:falla}})};
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>tapa('Sin conexión a YouTube','Revisá internet y recargá la página',false);document.head.append(s)};

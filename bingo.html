@@ -56,8 +56,8 @@ dialog::backdrop{background:#12033acc}
 .tapa .t{font-size:clamp(34px,5.4vw,104px)}
 .tapa p{margin:0;font-size:clamp(18px,1.9vw,34px)}
 .disco{width:34vh;height:40vh;margin-top:-3vh}
-#cartel{position:absolute;left:0;right:0;bottom:0;background:var(--oro);color:var(--tinta);padding:1.4vh 2vw}
-#cartel .t{font-size:clamp(26px,3.5vw,66px)}#cartel p{margin:0;font-size:clamp(16px,1.6vw,30px)}
+#cartel{background:var(--oro);color:var(--tinta);padding:1.6vh 1vw;border-radius:12px;margin-bottom:2vh;overflow-wrap:break-word}
+#cartel .t{font-size:clamp(22px,2.3vw,46px)}#cartel p{margin:.6vh 0 0;font-size:clamp(16px,1.35vw,27px)}
 aside{background:var(--osc);border-radius:18px;padding:1.6vh 1.2vw;overflow:auto}
 aside h2{font-size:clamp(20px,1.8vw,34px);margin-bottom:1vh}
 aside ol{list-style:none;margin:0;padding:0}aside li{padding:.55vh 0;border-top:1px solid #fff3;font-size:clamp(14px,1.2vw,23px);line-height:1.2}
@@ -90,120 +90,120 @@ aside ol{list-style:none;margin:0;padding:0}aside li{padding:.55vh 0;border-top:
  <header><h1>Bingo Musical</h1><div id="cuenta" class="t"></div></header>
  <div class="escena"><div class="pant"><div id="yt"></div>
    <div class="tapa" id="tapa"><svg class="disco bola" id="disco" viewBox="0 0 200 234" hidden aria-hidden="true"></svg><div class="t" id="tt">¿Listos?</div><p id="tp">Apretá la barra espaciadora para la primera canción</p></div>
-   <div id="cartel" hidden><div class="t" id="ct"></div><p id="ca"></p></div></div>
-  <aside><h2>Ya salieron</h2><ol id="lista"></ol></aside></div>
+   </div>
+  <aside><div id="cartel" hidden><div class="t" id="ct"></div><p id="ca"></p></div><h2>Ya salieron</h2><ol id="lista"></ol></aside></div>
  <div class="pie"><div id="barra"><i></i></div><div class="fila">
-  <button class="p" id="bSig">Siguiente (espacio)</button><button id="bPau">Pausa (P)</button><button id="bTit">Mostrar video (T)</button><button id="bCon">Controlar cartón (C)</button>
+  <button class="p" id="bSig">Siguiente (espacio)</button><button id="bPau">Pausa (P)</button><button id="bTit">Mostrar video (T)</button><button id="bLet"></button><button id="bCon">Controlar (C)</button>
   <button class="s" id="bPro">Probar los videos</button><button class="s" id="bNue">Partida nueva</button></div></div>
  <dialog id="ver"><div class="t">Controlar cartón</div><form id="fver" class="fila" style="margin-top:12px"><input id="nver" inputmode="numeric" maxlength="5" placeholder="Número del cartón" aria-label="Número del cartón" style="flex:1;border:2px solid #cbb"><button class="p">Controlar</button><button type="button" id="cver">Cerrar</button></form><h2 id="rver" style="margin-top:14px" role="status"></h2><div id="res"></div></dialog>
  <dialog id="nue"><p>¿Empezar una partida nueva? Se borra la lista de canciones que ya salieron y todos tienen que cambiar de cartón.</p><div class="fila"><button class="p" id="nueSi">Sí, empezar de cero</button><button id="nueNo">No</button></div></dialog>
 </main>
 <script>
 {
-// ===== CANCIONES: "Título|Artista|segundo de inicio|video|video de repuesto"
+// ===== CANCIONES: "Título|Artista|inicio|video|video de repuesto|video con letra|inicio del de letra"
 // Para cambiar un tema, reemplazá la línea. El código del video es lo que va después de "v=" en YouTube.
-const ACT=`Sesión 53|Shakira y Bizarrap|70|CocEMWdc7Ck|Q1EA78JJKrI
-Miénteme|Tini y María Becerra|18|mmRBXjVENDQ|iuUEsXAAQ4g
-Corazón vacío|María Becerra|36|bwleqLlAu-Y|gChUL7ZL7J4
-La_Original|Emilia y Tini|40|rIcZ6X0jIl4|ov9ocHj72SA
-La morocha|Luck Ra y BM|9|mo7MpQZRd5Q|Wr9oXGKNUxs
-Hola perdida|Luck Ra y Khea|29|CnuFA6PkOT8|z8WnSzBe_BM
-Un finde|Ke Personajes y FMK|66|d2HmiKVoTNA|J7KamVWmAOg
-Ya no vuelvas|La K'onga, Luck Ra y Ke Personajes|12|Mroued07Z2U|yl0sFXGVJ2Q
-Amor de vago|La T y La M|76|wRPCDOFebHQ|XlghYgq3UB8
-Wapo traketero|Nicki Nicole|53|0wLrPWueUJI|Ns9f0WfCi1Y
-Tal vez|Paulo Londra|54|NPpELzyP4rw|VaHFvFTeXTE
-Arrancármelo|Wos|54|RNLsc_DWDUw|wcr4AZzR5EU
-Tranky Funky|Trueno|11|8YY2c2u9L2c|2M6u2KiJuwo
-Si antes te hubiera conocido|Karol G|12|QCZZwZQ4qNs|MgsdDfdGdHc
-Ojitos lindos|Bad Bunny y Bomba Estéreo|42|wAjHQXrIj9o|10EX-_h4pYc
-Tacones rojos|Sebastián Yatra|14|Qz9gmiLBVFA|y-5eJaiviTk
-Vida de rico|Camilo|26|qKp1f7Vn9dM|nxdbY_Q9CF4
-Despechá|Rosalía|10|5g2hT4GmAGU|7WAf_rlzSsg
-Quédate|Quevedo y Bizarrap|12|A_g3lMcWVy0|k38q8uSJBBk
-Despacito|Luis Fonsi y Daddy Yankee|76|kJQP7kiw5Fk|1Tx_pPB2mU8
-Gasolina|Daddy Yankee|14|CCF1_jI8Prk|GJP9ZTsgxJs
-Loquita|Márama|10|2wsk_UsKgi4|RA6fRpVQ0ys
-Bombón asesino|Los Palmeras|20|UeFC_9oGqWg|FVJgWBMzqME
-Muchachos|La Mosca|36|i4t1bGD-j9M|fyoZLEGfhZw
-Don|Miranda!|126|eap0G9ldKc0|8Dvy2E9lHT8
-Cupido|Tini|12|4k1fm6YNsg8|_cj_FxABhv8
-La Triple T|Tini|57|SydGHrvcTZA|4TKK4qF5xGE
-Automático|María Becerra|87|H0Gk2wGNtIk|Jp5_mLQMIgE
-No_se_ve|Emilia y Ludmilla|110|fLzU21ltH4U|ZegxYrj1J_Y
-Como si no importara|Emilia y Duki|66|00uPgn-8Nvg|VeZwygbDV_U
-My Immortal|Ke Personajes|33|DFswyIQyrl8|gPZnCkXtkzs
-Te mentiría|La K'onga y Luck Ra|13|lGRdhPlhbwc|KfsM-114hzg
-Universo paralelo|La K'onga y Nahuel Pennisi|42|rrrSGplAgOs|T6Es4yNHEIM
-Que me falte todo|Luck Ra y Abel Pintos|14|MAxuiSvA9hM|KEa7OY6C2Vs
-Adán y Eva|Paulo Londra|10|aSjflT_J0Xo|thhes6hOVoM
-La trampa es ley|Lit Killah|10|qyc07COpZDQ|5T4ReL_Ml-I
-Además de mí|Rusherking y amigos|98|dQlihE2-HLM|TUsu2pm4294
-Colocao|Nicki Nicole|23|kh1sF-sbkbw|kh1sF-sbkbw
-Real Gangsta Love|Trueno|51|gaxbVfsoF6Q|JuhL_NGVI0I
-Con otra|Cazzu|42|OA3KsYPhZbw|zxADYStFqkQ
-La bicicleta|Carlos Vives y Shakira|126|-UV0QGLmYys|MTGcsIm6KbA
-Provenza|Karol G|12|ca48oMV59LU|yJDJ9eWx3ac
-Me rehúso|Danny Ocean|12|aDCcLQto5BM|QDKsps66Nps
-Cómo te atreves|Morat|24|_gm5piKnrS4|28fgsTXyydY
-La bachata|Manuel Turizo|45|TiM_TFpT_DE|D6Ju9CyOB-I
-Locuras contigo|Rombai|10|_g4wxxyqnT4|W1zEcZ1zeCs
-Por amarte así|Agapornis|14|Q3TvHLG6So8|M_acts06Tn0
-Sin principio ni final|Abel Pintos|38|-n7G5Dqb3UM|dhA2xagqazY
-Hawái|Maluma|59|pK060iUFWXg|FWgkHIzS1b8
-Fanático|Lali|28|2PRy0ccz4Qc|ciCdqMA7_Hg`;
-const NAC=`De música ligera|Soda Stereo|42|T_FkEw27XJ0|OX-us7PEfkc
-Persiana americana|Soda Stereo|14|LalPz4lIZYk|iURexk-09uE
-Lamento boliviano|Enanitos Verdes|10|hReAuaAuJOE|lYC5wlY8d6A
-Matador|Los Fabulosos Cadillacs|14|pjPA7CXutDw|I3Ybiq-SUYw
-Mariposa tecknicolor|Fito Páez|12|CRBincBc_8k|SJMw8EzKqsI
-Flaca|Andrés Calamaro|18|UCF9oHXhDMU|G3cAjuILWuk
-Mil horas|Los Abuelos de la Nada|10|1To_Wz5RWi0|5IR5CdvBQPY
-Ji ji ji|Los Redondos|148|CnJqYsSOgfg|FzN4Ep5Jkgk
-Nos siguen pegando abajo|Charly García|18|jzO8x1pnbCk|QZx2kGE6L9o
-Lo mejor del amor|Rodrigo|42|RXs36c-PGys|w3OuRpcJ5iY
-No me arrepiento de este amor|Gilda|12|8iUkmnLc1ec|pw4EXhVHKQ8
-Violeta|Alcides|10|F-Az_HQmTRM|ChnTrUe511M
-Qué tendrá el petiso|Ricky Maravilla|48|kNuMek9vwxI|5rhd5fRaZNo
-Wadu wadu|Virus|36|iBCD4tsbHeE|kG27hi_Rk9o
-Macarena|Los del Río|34|zWaymcVmJ-A|feqwA-vN3Qs
-La guitarra|Los Auténticos Decadentes|15|ID-iJOw9rLo|Btp4vN7xFzo
-Loco (tu forma de ser)|Los Auténticos Decadentes|27|fgXDHQm5eq4|W55nd3X12es
-Vasos vacíos|Los Fabulosos Cadillacs y Celia Cruz|14|3AxwmES4ZyE|z1cnm5M8Iy4
-Mal bicho|Los Fabulosos Cadillacs|21|m0Lc9pjFzm4|RLh5BeuPqXI
-Sin documentos|Los Rodríguez|12|BUKHMGiW_rY|t3a2ak5nJ7o
-Mi enfermedad|Fabiana Cantilo|12|1YfCh5NLE30|8z7CH3KmY_k
-Cuando pase el temblor|Soda Stereo|22|ZNzYr4U7Zs8|UEchfRz0D8Q
-Demoliendo hoteles|Charly García|17|Mm3IgrVsu24|DeMCz0O7-FM
-El amor después del amor|Fito Páez|36|knvgOdKPaMQ|PgEYmNmMFEQ
-La bestia pop|Los Redondos|17|PAq7xAqXTxk|kVNuaoIuGbw
-Fuiste|Gilda|28|VEwol1ly7Gk|Gc6PwyKBjSw
-Soy cordobés|Rodrigo|47|EZaO0mgpy6I|WCQDgswLDk8
-La ventanita|Grupo Sombras|74|Ykt2edUBEyA|tVf7AxjSX8Q
-Para no olvidar|Los Rodríguez|15|bKcv-D2YwP0|JUwTh6fZugQ
-Luz de día|Enanitos Verdes|17|GCXM-_xR9BM|9A-XPAv1n3g`;
-const ING=`Billie Jean|Michael Jackson|76|Zi_XLOBDo_Y|Kr4EQDVETuA
-Livin' on a Prayer|Bon Jovi|82|lDK9QqIzhwk|2ognf_oRQWM
-I Wanna Dance with Somebody|Whitney Houston|74|eH3giaIzONA|oKWPYxXkAS0
-Take On Me|a-ha|46|djV11Xbc914|jg5mXCCbd0U
-I Want to Break Free|Queen|40|f4Mc-NYPHaQ|cw0tGVxUIbg
-Wannabe|Spice Girls|42|gJLIiF15wjQ|XKQsgb5M2jU
-I Want It That Way|Backstreet Boys|46|4fndeDfaWCg|qjlVAsvQLM8
-Blinding Lights|The Weeknd|132|4NRXx6U8ABQ|fHI8X4OXluQ
-Shake It Off|Taylor Swift|14|nfWlot6h_JM|Z4A9ZZo_rAE
-APT.|Rosé y Bruno Mars|24|ekr2nIex040|Dw3JSLBNf04
-Girls Just Want to Have Fun|Cyndi Lauper|45|PIb6AZdTr-A|jRr5EasAq84
-Sweet Child O' Mine|Guns N' Roses|14|1w7OgIMMRc4|qoflJn7zkFM
-The Final Countdown|Europe|110|9jK-NcRmVcw|cZid3J36wH8
-Eye of the Tiger|Survivor|75|btPJPFnesV4|_qDML_BCju8
-Like a Prayer|Madonna|188|79fzeNUqQbQ|PCrnwywJrKg
-Thriller|Michael Jackson|40|4V90AmXnguw|xgMb_WDypEg
-...Baby One More Time|Britney Spears|54|C-u5WLJ9Yk4|nbmVTIYkbOo
-Uptown Funk|Bruno Mars|10|OPf0YbXqDm0|W8FUmkw3a4U
-Levitating|Dua Lipa|22|TUVcZfQe-Kw|ovG2QwiObhk
-Flowers|Miley Cyrus|24|G7KNmW9a75Y|QNv8iODCAwE`;
-const DURA=40, REVELA=15; // segundos que suena cada tema, y a cuántos aparece el título
-const parse=s=>s.split('\n').map(l=>{const [t,a,s,...v]=l.split('|');return{t,a,s:+s,v}});
+const ACT=`Sesión 53|Shakira y Bizarrap|70|CocEMWdc7Ck|Q1EA78JJKrI|YAHVUUUrDU4|70
+Miénteme|Tini y María Becerra|18|mmRBXjVENDQ|iuUEsXAAQ4g|fYY-4sNAs7M|17
+Corazón vacío|María Becerra|36|bwleqLlAu-Y|gChUL7ZL7J4|K2g-6gV5crA|40
+La_Original|Emilia y Tini|40|rIcZ6X0jIl4|ov9ocHj72SA|Hk-G1gNcgb0|40
+La morocha|Luck Ra y BM|9|mo7MpQZRd5Q|Wr9oXGKNUxs|W3_xxseaPEQ|12
+Hola perdida|Luck Ra y Khea|29|CnuFA6PkOT8|z8WnSzBe_BM|cg4vamTVCxU|27
+Un finde|Ke Personajes y FMK|66|d2HmiKVoTNA|J7KamVWmAOg|gwtIfbt1RVs|64
+Ya no vuelvas|La K'onga, Luck Ra y Ke Personajes|12|Mroued07Z2U|yl0sFXGVJ2Q|kCnmGzaiXYA|12
+Amor de vago|La T y La M|76|wRPCDOFebHQ|XlghYgq3UB8|XlghYgq3UB8|76
+Wapo traketero|Nicki Nicole|53|0wLrPWueUJI|Ns9f0WfCi1Y|Ns9f0WfCi1Y|53
+Tal vez|Paulo Londra|54|NPpELzyP4rw|VaHFvFTeXTE|PSp0hnZd_sE|50
+Arrancármelo|Wos|54|RNLsc_DWDUw|wcr4AZzR5EU|wcr4AZzR5EU|48
+Tranky Funky|Trueno|11|8YY2c2u9L2c|2M6u2KiJuwo|2M6u2KiJuwo|9
+Si antes te hubiera conocido|Karol G|12|QCZZwZQ4qNs|MgsdDfdGdHc|SusylI-b7yo|39
+Ojitos lindos|Bad Bunny y Bomba Estéreo|42|wAjHQXrIj9o|10EX-_h4pYc|mJfkCSTNLhY|44
+Tacones rojos|Sebastián Yatra|14|Qz9gmiLBVFA|y-5eJaiviTk|5pCbFvon3Rs|14
+Vida de rico|Camilo|26|qKp1f7Vn9dM|nxdbY_Q9CF4|nxdbY_Q9CF4|24
+Despechá|Rosalía|10|5g2hT4GmAGU|7WAf_rlzSsg|CTrxTnpTeyo|11
+Quédate|Quevedo y Bizarrap|12|A_g3lMcWVy0|k38q8uSJBBk|tJWWJiVYiUA|8
+Despacito|Luis Fonsi y Daddy Yankee|76|kJQP7kiw5Fk|1Tx_pPB2mU8|1Tx_pPB2mU8|101
+Gasolina|Daddy Yankee|14|CCF1_jI8Prk|GJP9ZTsgxJs|2CiHQpN58Mo|12
+Loquita|Márama|10|2wsk_UsKgi4|RA6fRpVQ0ys|WwV-qokajE8|17
+Bombón asesino|Los Palmeras|20|UeFC_9oGqWg|FVJgWBMzqME|Web_a93Di3g|20
+Muchachos|La Mosca|36|i4t1bGD-j9M|fyoZLEGfhZw|fyoZLEGfhZw|36
+Don|Miranda!|126|eap0G9ldKc0|8Dvy2E9lHT8|uhxmaLXE40w|32
+Cupido|Tini|12|4k1fm6YNsg8|_cj_FxABhv8|2ShLdaWjkLc|17
+La Triple T|Tini|57|SydGHrvcTZA|4TKK4qF5xGE|4TKK4qF5xGE|54
+Automático|María Becerra|87|H0Gk2wGNtIk|Jp5_mLQMIgE|1CHFdZURPYY|15
+No_se_ve|Emilia y Ludmilla|110|fLzU21ltH4U|ZegxYrj1J_Y|VHEGT77khuU|127
+Como si no importara|Emilia y Duki|66|00uPgn-8Nvg|VeZwygbDV_U|VeZwygbDV_U|70
+My Immortal|Ke Personajes|33|DFswyIQyrl8|gPZnCkXtkzs|iePv9WHnLzI|33
+Te mentiría|La K'onga y Luck Ra|13|lGRdhPlhbwc|KfsM-114hzg|8TSjHJX95-Y|13
+Universo paralelo|La K'onga y Nahuel Pennisi|42|rrrSGplAgOs|T6Es4yNHEIM|YaFGULhATlQ|42
+Que me falte todo|Luck Ra y Abel Pintos|14|MAxuiSvA9hM|KEa7OY6C2Vs|gh7xtOSKFug|32
+Adán y Eva|Paulo Londra|10|aSjflT_J0Xo|thhes6hOVoM|W72zW82_wOM|10
+La trampa es ley|Lit Killah|10|qyc07COpZDQ|5T4ReL_Ml-I|5T4ReL_Ml-I|9
+Además de mí|Rusherking y amigos|98|dQlihE2-HLM|TUsu2pm4294|3YDNN8Ztops|85
+Colocao|Nicki Nicole|23|kh1sF-sbkbw|kh1sF-sbkbw|T5s1uaOE6xc|23
+Real Gangsta Love|Trueno|51|gaxbVfsoF6Q|JuhL_NGVI0I|JuhL_NGVI0I|53
+Con otra|Cazzu|42|OA3KsYPhZbw|zxADYStFqkQ|8PQH710JLjY|25
+La bicicleta|Carlos Vives y Shakira|126|-UV0QGLmYys|MTGcsIm6KbA|pKAOVdnwCdU|121
+Provenza|Karol G|12|ca48oMV59LU|yJDJ9eWx3ac|nLSY81D-m3A|46
+Me rehúso|Danny Ocean|12|aDCcLQto5BM|QDKsps66Nps|_5KeBaE6_LM|46
+Cómo te atreves|Morat|24|_gm5piKnrS4|28fgsTXyydY|7EyMAQ3uI1s|26
+La bachata|Manuel Turizo|45|TiM_TFpT_DE|D6Ju9CyOB-I|nEd7mXPQ688|28
+Locuras contigo|Rombai|10|_g4wxxyqnT4|W1zEcZ1zeCs|MPW13AHpYVw|8
+Por amarte así|Agapornis|14|Q3TvHLG6So8|M_acts06Tn0|1BbGII9s0UE|14
+Sin principio ni final|Abel Pintos|38|-n7G5Dqb3UM|dhA2xagqazY|dhA2xagqazY|37
+Hawái|Maluma|59|pK060iUFWXg|FWgkHIzS1b8|FWgkHIzS1b8|36
+Fanático|Lali|28|2PRy0ccz4Qc|ciCdqMA7_Hg|S9oM3n0OETg|37`;
+const NAC=`De música ligera|Soda Stereo|42|T_FkEw27XJ0|OX-us7PEfkc|VwTQ6Mt2kt4|46
+Persiana americana|Soda Stereo|14|LalPz4lIZYk|iURexk-09uE|9ViQ9A0ddkk|16
+Lamento boliviano|Enanitos Verdes|10|hReAuaAuJOE|lYC5wlY8d6A|zIW8uHgaghQ|8
+Matador|Los Fabulosos Cadillacs|14|pjPA7CXutDw|I3Ybiq-SUYw|I3Ybiq-SUYw|17
+Mariposa tecknicolor|Fito Páez|12|CRBincBc_8k|SJMw8EzKqsI|SJMw8EzKqsI|12
+Flaca|Andrés Calamaro|18|UCF9oHXhDMU|G3cAjuILWuk|TWa9OhJuWGk|18
+Mil horas|Los Abuelos de la Nada|10|1To_Wz5RWi0|5IR5CdvBQPY|5IR5CdvBQPY|9
+Ji ji ji|Los Redondos|148|CnJqYsSOgfg|FzN4Ep5Jkgk|Hcf6PNxPF7c|148
+Nos siguen pegando abajo|Charly García|18|jzO8x1pnbCk|QZx2kGE6L9o|PyTUcj1fGcs|18
+Lo mejor del amor|Rodrigo|42|RXs36c-PGys|w3OuRpcJ5iY|r6shfUQ7mlo|50
+No me arrepiento de este amor|Gilda|12|8iUkmnLc1ec|pw4EXhVHKQ8|T2qBHyC5mmU|108
+Violeta|Alcides|10|F-Az_HQmTRM|ChnTrUe511M|M1FZzXoDPfk|10
+Qué tendrá el petiso|Ricky Maravilla|48|kNuMek9vwxI|5rhd5fRaZNo|5rhd5fRaZNo|48
+Wadu wadu|Virus|36|iBCD4tsbHeE|kG27hi_Rk9o|HMTGvbDFCcg|36
+Macarena|Los del Río|34|zWaymcVmJ-A|feqwA-vN3Qs|eWsY6qrhDe8|25
+La guitarra|Los Auténticos Decadentes|15|ID-iJOw9rLo|Btp4vN7xFzo|apmQKwOTzCw|15
+Loco (tu forma de ser)|Los Auténticos Decadentes|27|fgXDHQm5eq4|W55nd3X12es|pn0b-ZCIJ90|32
+Vasos vacíos|Los Fabulosos Cadillacs y Celia Cruz|14|3AxwmES4ZyE|z1cnm5M8Iy4|NBz0kfOIsFQ|12
+Mal bicho|Los Fabulosos Cadillacs|21|m0Lc9pjFzm4|RLh5BeuPqXI|m0Lc9pjFzm4|21
+Sin documentos|Los Rodríguez|12|BUKHMGiW_rY|t3a2ak5nJ7o|XyqDSyS_qP4|12
+Mi enfermedad|Fabiana Cantilo|12|1YfCh5NLE30|8z7CH3KmY_k|7i-1VEvItZc|12
+Cuando pase el temblor|Soda Stereo|22|ZNzYr4U7Zs8|UEchfRz0D8Q|Uc_WEcVuScI|22
+Demoliendo hoteles|Charly García|17|Mm3IgrVsu24|DeMCz0O7-FM|oS5ljK7ukOI|12
+El amor después del amor|Fito Páez|36|knvgOdKPaMQ|PgEYmNmMFEQ|XS5I0exmh4Y|36
+La bestia pop|Los Redondos|17|PAq7xAqXTxk|kVNuaoIuGbw|TlhFZMtsaIY|156
+Fuiste|Gilda|28|VEwol1ly7Gk|Gc6PwyKBjSw|lvT0ZZL3SI8|28
+Soy cordobés|Rodrigo|47|EZaO0mgpy6I|WCQDgswLDk8|WCQDgswLDk8|50
+La ventanita|Grupo Sombras|74|Ykt2edUBEyA|tVf7AxjSX8Q|WJYJpp45qLw|74
+Para no olvidar|Los Rodríguez|15|bKcv-D2YwP0|JUwTh6fZugQ|JUwTh6fZugQ|9
+Luz de día|Enanitos Verdes|17|GCXM-_xR9BM|9A-XPAv1n3g|9A-XPAv1n3g|11`;
+const ING=`Billie Jean|Michael Jackson|76|Zi_XLOBDo_Y|Kr4EQDVETuA|QRidtXn0u7k|81
+Livin' on a Prayer|Bon Jovi|82|lDK9QqIzhwk|2ognf_oRQWM|ohFtQIPqGSo|61
+I Wanna Dance with Somebody|Whitney Houston|74|eH3giaIzONA|oKWPYxXkAS0|oKWPYxXkAS0|47
+Take On Me|a-ha|46|djV11Xbc914|jg5mXCCbd0U|OWWHLJlKoYA|35
+I Want to Break Free|Queen|40|f4Mc-NYPHaQ|cw0tGVxUIbg|8qHxnIcBB5M|40
+Wannabe|Spice Girls|42|gJLIiF15wjQ|XKQsgb5M2jU|Rj8k5oync78|8
+I Want It That Way|Backstreet Boys|46|4fndeDfaWCg|qjlVAsvQLM8|qjlVAsvQLM8|43
+Blinding Lights|The Weeknd|132|4NRXx6U8ABQ|fHI8X4OXluQ|XwxLwG2_Sxk|52
+Shake It Off|Taylor Swift|14|nfWlot6h_JM|Z4A9ZZo_rAE|ldWguMzyyPk|136
+APT.|Rosé y Bruno Mars|24|ekr2nIex040|Dw3JSLBNf04|i_SsnRdgitA|24
+Girls Just Want to Have Fun|Cyndi Lauper|45|PIb6AZdTr-A|jRr5EasAq84|CAQkox_fFsE|17
+Sweet Child O' Mine|Guns N' Roses|14|1w7OgIMMRc4|qoflJn7zkFM|qoflJn7zkFM|35
+The Final Countdown|Europe|110|9jK-NcRmVcw|cZid3J36wH8|cZid3J36wH8|106
+Eye of the Tiger|Survivor|75|btPJPFnesV4|_qDML_BCju8|_qDML_BCju8|77
+Like a Prayer|Madonna|188|79fzeNUqQbQ|PCrnwywJrKg|JaB-JUaeVpA|119
+Thriller|Michael Jackson|40|4V90AmXnguw|xgMb_WDypEg|xgMb_WDypEg|31
+...Baby One More Time|Britney Spears|54|C-u5WLJ9Yk4|nbmVTIYkbOo|kAJz7c97Cyo|38
+Uptown Funk|Bruno Mars|10|OPf0YbXqDm0|W8FUmkw3a4U|W8FUmkw3a4U|8
+Levitating|Dua Lipa|22|TUVcZfQe-Kw|ovG2QwiObhk|j2c3tR_qfiQ|8
+Flowers|Miley Cyrus|24|G7KNmW9a75Y|QNv8iODCAwE|o1dfTZS8E90|15`;
+const DURA=45, REVELA=5; // segundos que suena cada tema, y a cuántos aparece el título
+const parse=s=>s.split('\n').map(l=>{const [t,a,s,v,w,l2,s2]=l.split('|');return{t,a,of:[{v,s:+s},{v:w,s:+s}],le:{v:l2,s:+s2}}});
 const G=[parse(ACT),parse(NAC),parse(ING)],C=G.flat(),ini=[0,G[0].length,G[0].length+G[1].length];
 const $=i=>document.getElementById(i);
 const lee=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -244,7 +244,8 @@ const movil=()=>{
 
 const tele=()=>{
  $('tele').hidden=false;$('tele').style.height='calc(100vh - 30px)';
- let e=lee('bingo-tele2'),yt=null,act=null,alt=0,rev=false,fin=true,prueba=null,corta=false,malos=lee('bingo-malos2')||[];
+ let e=lee('bingo-tele2'),yt=null,act=null,rev=false,fin=true,prueba=null,corta=false,malos=lee('bingo-malos3')||[],letra=lee('bingo-letra')!==false,cur=null;
+ const fuentes=i=>(letra?[C[i].le,...C[i].of]:[...C[i].of,C[i].le]).filter(f=>!malos.includes(f.v));
  const nueva=()=>{const p=e?.p?e.p%PART+1:1;e={p,orden:mezcla(temas(p).flat(),Math.random),k:0,vistos:[]};guarda('bingo-tele2',e)};if(!e)nueva();
  const barra=p=>$('barra').firstChild.style.width=Math.max(0,Math.min(100,p))+'%';
  const tapa=(t,p,d)=>{$('tapa').hidden=false;$('tt').textContent=t;$('tp').textContent=p;$('disco').toggleAttribute('hidden',!d)};
@@ -252,21 +253,23 @@ const tele=()=>{
  const revela=()=>{if(act===null||prueba)return;if(!rev){rev=true;e.vistos.push(act);guarda('bingo-tele2',e);pinta()}
   $('tapa').hidden=true;$('cartel').hidden=false;$('ct').textContent=C[act].t;$('ca').textContent=C[act].a};
  const regalo=()=>{revela();tapa('¡Regalo!','El video no anda. Si tenés este tema, marcalo igual: '+C[act].t+' · '+C[act].a,false);$('cartel').hidden=true;fin=true};
- const carga=()=>yt.loadVideoById({videoId:C[act].v[alt],startSeconds:C[act].s});
+ const carga=()=>{cur=fuentes(act)[0];if(!cur){yt.stopVideo();regalo();return}yt.setVolume(100);yt.loadVideoById({videoId:cur.v,startSeconds:cur.s})};
+ const botLetra=()=>$('bLet').textContent='Letra: '+(letra?'sí':'no')+' (L)';
+ const cambiaLetra=()=>{if(prueba)return;letra=!letra;guarda('bingo-letra',letra);botLetra();if(yt&&act!==null){fin=false;carga()}};botLetra();$('bLet').onclick=cambiaLetra;
  const siguiente=()=>{if(prueba){corta=true;return}if(!yt||$('ver').open||$('nue').open)return;if(act!==null&&!rev)revela();
   if(e.k>=e.orden.length){yt.stopVideo();act=null;$('cartel').hidden=true;tapa('¡Salieron todas!','Apretá Partida nueva para jugar otra vez',false);return}
-  act=e.orden[e.k++];guarda('bingo-tele2',e);alt=0;rev=false;fin=false;barra(0);$('cartel').hidden=true;tapa('¿Qué canción es?','El título aparece en unos segundos',true);pinta();
-  if(malos.includes(act)){yt.stopVideo();regalo()}else carga()};
- const falla=()=>{if(prueba){prueba.falla();return}if(act===null)return;if(alt===0){alt=1;carga()}else regalo()};
+  act=e.orden[e.k++];guarda('bingo-tele2',e);rev=false;fin=false;barra(0);$('cartel').hidden=true;tapa('¿Qué canción es?','El título aparece en unos segundos',true);pinta();
+  carga()};
+ const falla=()=>{if(prueba){prueba.falla();return}if(act===null||!cur)return;malos.push(cur.v);guarda('bingo-malos3',malos);carga()};
  const pausa=()=>{if(!yt||prueba||act===null)return;yt.getPlayerState()===1?yt.pauseVideo():(fin=true,yt.playVideo())};
  setInterval(()=>{if(!yt||act===null||prueba||fin||!yt.getCurrentTime)return;if(yt.getPlayerState()!==1)return;
-  const s=yt.getCurrentTime()-C[act].s;if(s<0||s>DURA+30)return;barra(s/DURA*100);
+  const s=yt.getCurrentTime()-cur.s;if(s<0||s>DURA+30)return;barra(s/DURA*100);
   yt.setVolume(s>DURA-3?Math.max(5,(DURA-s)/3*100):100);if(s>=REVELA&&!rev)revela();if(s>=DURA){fin=true;yt.pauseVideo();yt.setVolume(100)}},250);
- const probar=async()=>{if(!yt||prueba)return;const mal=[],lista=[...e.orden,...C.map((_,i)=>i).filter(i=>!e.orden.includes(i))];let hechos=0;corta=false;act=null;$('cartel').hidden=true;
-  for(const i of lista){if(corta)break;let ok=false;for(const v of C[i].v){tapa('Probando '+(hechos+1)+' de '+C.length,mal.length?'No anduvieron: '+mal.map(x=>C[x].t).join(', '):'Tarda unos 6 minutos. Con la barra espaciadora la cortás',true);barra(hechos/C.length*100);
-    ok=await new Promise(r=>{const t0=Date.now();const x=setInterval(()=>{if(yt.getPlayerState()===1&&yt.getVideoData().video_id===v&&yt.getCurrentTime()>0)f(true);else if(Date.now()-t0>9000)f(false)},150);const f=q=>{clearInterval(x);prueba={falla(){}};r(q)};prueba={falla:()=>f(false)};yt.mute();yt.loadVideoById({videoId:v,startSeconds:C[i].s})});if(ok)break}
+ const probar=async()=>{if(!yt||prueba)return;const mal=[],lista=[...e.orden,...C.map((_,i)=>i).filter(i=>!e.orden.includes(i))];let hechos=0;corta=false;malos=[];act=null;$('cartel').hidden=true;
+  for(const i of lista){if(corta)break;let ok=false;for(const {v,s} of fuentes(i)){tapa('Probando '+(hechos+1)+' de '+C.length,mal.length?'No anduvieron: '+mal.map(x=>C[x].t).join(', '):'Tarda unos 6 minutos. Con la barra espaciadora la cortás',true);barra(hechos/C.length*100);
+    ok=await new Promise(r=>{const t0=Date.now();const x=setInterval(()=>{if(yt.getPlayerState()===1&&yt.getVideoData().video_id===v&&yt.getCurrentTime()>0)f(true);else if(Date.now()-t0>9000)f(false)},150);const f=q=>{clearInterval(x);prueba={falla(){}};r(q)};prueba={falla:()=>f(false)};yt.mute();yt.loadVideoById({videoId:v,startSeconds:s})});if(ok)break;if(!corta)malos.push(v)}
    if(!ok)mal.push(i);hechos++}
-  prueba=null;const vistos=lista.slice(0,hechos);malos=[...malos.filter(i=>!vistos.includes(i)),...mal];guarda('bingo-malos2',malos);yt.stopVideo();yt.unMute();barra(0);
+  prueba=null;guarda('bingo-malos3',malos);yt.stopVideo();yt.unMute();barra(0);
   tapa(mal.length?'Fallaron '+mal.length:hechos<C.length?'Probados '+hechos+', andan todos':'¡Andan todos!',mal.length?mal.map(x=>C[x].t).join(', ')+'. Cuando salgan, se dan de regalo.':'Apretá la barra espaciadora para empezar',false)};
  const abre=()=>{if(prueba)return;if(yt&&act!==null&&!fin)yt.pauseVideo();$('nver').value='';$('rver').textContent='';$('res').replaceChildren();$('ver').showModal();$('nver').focus()};
  $('fver').onsubmit=ev=>{ev.preventDefault();const n=+$('nver').value;if(!(n>=10000&&n<(PART+1)*10000)){$('rver').textContent='El número tiene 5 cifras y empieza con la partida';$('res').replaceChildren();return}
@@ -280,7 +283,7 @@ const tele=()=>{
  $('nueSi').onclick=()=>{$('nue').close();nueva();act=null;fin=true;if(yt)yt.stopVideo();$('cartel').hidden=true;barra(0);tapa('Partida '+e.p,'Cambien todos de cartón y elijan la partida '+e.p,false);pinta()};
  document.querySelectorAll('.pie button').forEach(b=>b.addEventListener('click',()=>b.blur()));
  addEventListener('keydown',ev=>{if(document.querySelector('dialog[open]')||ev.repeat||ev.metaKey||ev.ctrlKey)return;const k=ev.key.toLowerCase();
-  const f={' ':siguiente,arrowright:siguiente,pagedown:siguiente,p:pausa,t:revela,c:abre}[k];if(f){ev.preventDefault();f()}});
+  const f={' ':siguiente,arrowright:siguiente,pagedown:siguiente,p:pausa,t:revela,c:abre,l:cambiaLetra}[k];if(f){ev.preventDefault();f()}});
  // si se clickea el video, el teclado queda adentro: lo devolvemos a la página
  addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement?.tagName==='IFRAME')document.activeElement.blur()},300));
  pinta();tapa('Partida '+e.p,'Apretá la barra espaciadora para la primera canción',false);if(e.k)tapa('Seguimos','Van '+e.k+' canciones. Apretá la barra espaciadora para la próxima',false);
